@@ -18,7 +18,7 @@
         {% for owner in picker_owners %}
         <label class="game-picker-filter">
           <input type="checkbox" class="game-picker-owner-cb" value="{{ owner }}">
-          {{ owner }}
+          {{ picker_owner_labels.get(owner, owner) }}
         </label>
         {% endfor %}
       </div>

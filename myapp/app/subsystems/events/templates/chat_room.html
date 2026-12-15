@@ -38,7 +38,7 @@
       <div class="chat-stack">
       <div class="chat-bubble{% if message.msg_type == 'image' %} is-image{% elif message.msg_type == 'game' %} is-game{% endif %}">
         {% if not message.mine %}
-        <div class="chat-sender">{{ message.sender }}</div>
+        <div class="chat-sender">{{ message.sender_label or message.sender }}</div>
         {% endif %}
         {% if message.msg_type == 'image' and message.image_url %}
         <button type="button" class="chat-image-btn" data-full-src="{{ message.image_url }}">
@@ -288,7 +288,7 @@
     if (!msg.mine) {
       const name = document.createElement("div");
       name.className = "chat-sender";
-      name.textContent = msg.sender || "";
+      name.textContent = msg.sender_label || msg.sender || "";
       bubble.appendChild(name);
     }
     if (msg.msg_type === "image" && msg.image_url) {
@@ -338,7 +338,8 @@
     const matched = games.filter(function (g) {
       if (!q) return true;
       return String(g.name || "").toLowerCase().indexOf(q) >= 0
-        || String(g.owner || "").toLowerCase().indexOf(q) >= 0;
+        || String(g.owner || "").toLowerCase().indexOf(q) >= 0
+        || String(g.owner_display || "").toLowerCase().indexOf(q) >= 0;
     });
     if (!matched.length) {
       const empty = document.createElement("p");
@@ -369,7 +370,7 @@
       info.appendChild(name);
       const metaParts = [];
       if (g.min_players != null && g.max_players != null) metaParts.push(g.min_players + "–" + g.max_players + " 人");
-      if (g.owner) metaParts.push(g.owner);
+      if (g.owner_display || g.owner) metaParts.push(g.owner_display || g.owner);
       if (metaParts.length) {
         const meta = document.createElement("span");
         meta.className = "chat-game-pick-meta";

@@ -368,11 +368,14 @@ def _organizer_text(event, note):
 
 
 def _organizer_line(event):
+    from app.identity.permissions import nicknames_for
+
     name = (event.get("inviter") or "").strip() or "未知"
+    shown = nicknames_for([name]).get(name, name) if name != "未知" else name
     wechat = _organizer_wechat(name)
     if wechat:
-        return f"组织者：{name}（微信：{wechat}）"
-    return f"组织者：{name}"
+        return f"组织者：{shown}（微信：{wechat}）"
+    return f"组织者：{shown}"
 
 
 def _player_line(event):

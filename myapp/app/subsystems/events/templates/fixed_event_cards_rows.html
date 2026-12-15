@@ -7,7 +7,7 @@
   {% else %}
   <span class="player-tag{% if extra_class %} {{ extra_class }}{% endif %}{% if pid == current_user %} current-player-tag{% endif %}">
   {% endif %}
-      {{ pid }}
+      {{ attendance.display_name or pid }}
   {% if uid %}</a>{% else %}</span>{% endif %}
 {% endmacro %}
 {% for event in events %}
@@ -88,7 +88,7 @@
                 <div class="event-info">
                     <p>
                         <strong>活动模式:</strong> {{ event.event_type or '布鸽桌游聚会' }}{% if not members_only %} <span style="font-size:0.85em;color:#1b6b3a;">（非会员可参加）</span>{% endif %} <br>
-                        <strong>组织者:</strong> {{ event.inviter }}
+                        <strong>组织者:</strong> {{ event.inviter_display or event.inviter }}
                         {% set can_see_chat = (not archived) and (current_user_is_admin or event.is_attending or event.inviter == current_user) %}
                         {% if can_see_chat %}
                         {% with name=event.inviter, wechat=event.inviter_wechat, chat_kind='fixed', chat_event_id=event.id %}{% include "_organizer_wechat_btn.html" %}{% endwith %}
@@ -186,7 +186,7 @@
                     <span>组局者自备·无需所有者确认</span>
                     {% else %}
                     <span>
-                        桌游所有者({{ table.owner_name }})：
+                        桌游所有者({{ table.owner_display or table.owner_name }})：
                         {% if table.owner_status == 1 %}已确认
                         {% elif table.owner_status == -1 %}已拒绝
                         {% else %}待确认{% endif %}

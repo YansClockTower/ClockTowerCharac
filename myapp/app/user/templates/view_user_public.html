@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>用户资料 — {{ profile.name or '用户' }}</title>
+  <title>用户资料 — {{ profile.nickname or profile.name or '用户' }}</title>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/user-pages.css') }}">
@@ -20,12 +20,13 @@
       {% endif %}
     {% endwith %}
     <h2>用户资料</h2>
-    <p class="center">用户 <b>{{ profile.name or '用户' }}</b></p>
+    <p class="center">用户 <b>{{ profile.nickname or profile.name or '用户' }}</b></p>
     <div id="avatar-container" class="center">
       <img src="{{ url_for('users.read_icon', id=profile.id) }}" alt="头像"
            style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin: 10px auto; border: 2px solid #ddd;">
     </div>
     <table class="permissions-table">
+      <tr><td>用户名</td><td>{{ profile.name }}</td></tr>
       <tr><td>协会身份</td><td>{{ profile.association_role or '普通玩家' }}</td></tr>
       <tr><td>社会身份</td><td>{{ profile.social_role or '保密' }}</td></tr>
       <tr><td>微信号</td><td>{{ profile.contact_info or '保密' }}</td></tr>
@@ -47,12 +48,12 @@
       {% if blacklisted %}
         <input type="hidden" name="action" value="remove">
         <button type="submit" class="btn btn-secondary"
-                onclick='return confirm("确定将「" + {{ profile.name|tojson }} + "」移出黑名单吗？");'>解除黑名单</button>
+                onclick='return confirm("确定将「" + {{ (profile.nickname or profile.name)|tojson }} + "」移出黑名单吗？");'>解除黑名单</button>
         <p class="hint">对方目前无法报名你组织的活动。</p>
       {% else %}
         <input type="hidden" name="action" value="add">
         <button type="submit" class="btn btn-danger"
-                onclick='return confirm("确定将「" + {{ profile.name|tojson }} + "」加入黑名单吗？对方将无法报名你组织的活动；若其已报名，会被移出。");'>加入黑名单</button>
+                onclick='return confirm("确定将「" + {{ (profile.nickname or profile.name)|tojson }} + "」加入黑名单吗？对方将无法报名你组织的活动；若其已报名，会被移出。");'>加入黑名单</button>
         <p class="hint">拉黑后，对方不能报名你发布的活动。</p>
       {% endif %}
     </form>
@@ -61,12 +62,12 @@
       {% if globally_blacklisted %}
         <input type="hidden" name="action" value="remove_global">
         <button type="submit" class="btn btn-secondary"
-                onclick='return confirm("确定将「" + {{ profile.name|tojson }} + "」移出全局黑名单吗？已退出的报名不会恢复。");'>解除全局黑名单</button>
+                onclick='return confirm("确定将「" + {{ (profile.nickname or profile.name)|tojson }} + "」移出全局黑名单吗？已退出的报名不会恢复。");'>解除全局黑名单</button>
         <p class="hint">对方目前无法报名任何活动。</p>
       {% else %}
         <input type="hidden" name="action" value="add_global">
         <button type="submit" class="btn btn-danger"
-                onclick='return confirm("确定将「" + {{ profile.name|tojson }} + "」加入全局黑名单吗？对方将无法报名任何活动；若其已报名未归档活动，会被移出。");'>加入全局黑名单</button>
+                onclick='return confirm("确定将「" + {{ (profile.nickname or profile.name)|tojson }} + "」加入全局黑名单吗？对方将无法报名任何活动；若其已报名未归档活动，会被移出。");'>加入全局黑名单</button>
         <p class="hint">全局黑名单对所有活动生效。</p>
       {% endif %}
     </form>

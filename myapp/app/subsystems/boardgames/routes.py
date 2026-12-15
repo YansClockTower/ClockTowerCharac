@@ -4,7 +4,7 @@ from urllib.error import HTTPError, URLError
 from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for
 
 from app.identity import get_current_user, login_required_template, token_required
-from app.identity.permissions import CONTACT_INFO_COLUMN, EMAIL_COLUMN, user_is_admin
+from app.identity.permissions import CONTACT_INFO_COLUMN, EMAIL_COLUMN, display_name_of, nicknames_for, user_is_admin
 from app.subsystems.boardgames import api as boardgames_api
 from app.subsystems.boardgames import gstone_parse as gp
 from app.subsystems.boardgames.gstone_cooldown import (
@@ -22,6 +22,20 @@ boardgames_bp = Blueprint(
     static_folder="static",
     static_url_path="/static",
 )
+
+
+def _attach_person_displays(games):
+    names = []
+    for game in games or []:
+        names.append(game.get("owner") or "")
+        names.append(game.get("borrower") or "")
+    labels = nicknames_for(names)
+    for game in games or []:
+        owner = (game.get("owner") or "").strip()
+        borrower = (game.get("borrower") or "").strip()
+        game["owner_display"] = labels.get(owner, owner) if owner else ""
+        game["borrower_display"] = labels.get(borrower, borrower) if borrower else ""
+    return games
 
 
 def _template_user_name():
@@ -56,6 +70,7 @@ def _owner_contact_for_borrow(game) -> dict:
     if not row:
         return result
     result["owner_found"] = True
+    result["owner_name"] = display_name_of(row, owner_name)
     contact = ""
     try:
         contact = (row[CONTACT_INFO_COLUMN] or "").strip()
@@ -229,7 +244,7 @@ def gstone_fetch(current_user):
 @boardgames_bp.route("/browse")
 def browse():
     viewer = _template_user_name()
-    games = boardgames_api.list_browse_rows()
+    games = _attach_person_displays(boardgames_api.list_browse_rows())
     for game in games:
         game["show_storage"] = _viewer_is_owner(viewer, game)
     return render_template(
@@ -278,6 +293,7 @@ def game_detail(game_id):
     if game is None:
         abort(404)
     user = get_current_user(update_last_login=False)
+    _attach_person_displays([game])
     return render_template(
         "board_games/detail.html",
         game=game,

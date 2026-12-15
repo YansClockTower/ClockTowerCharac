@@ -23,8 +23,8 @@
     <dt>桌游类型</dt><dd>{{ game.game_type or '—' }}</dd>
     <dt>人数(最少/推荐/最多)</dt><dd>{{ game.min_players if game.min_players is not none else '—' }} / {{ game.recommended_players if game.recommended_players is not none else '—' }} / {{ game.max_players if game.max_players is not none else '—' }}</dd>
     <dt>游戏时长（分钟）</dt><dd>{{ game.playing_time if game.playing_time is not none else '—' }}</dd>
-    <dt>所有者</dt><dd>{{ game.owner }}</dd>
-    <dt>借用者</dt><dd>{% if game.borrower %}{{ game.borrower }}{% else %}未借用{% endif %}</dd>
+    <dt>所有者</dt><dd>{{ game.owner_display or game.owner }}</dd>
+    <dt>借用者</dt><dd>{% if game.borrower %}{{ game.borrower_display or game.borrower }}{% else %}未借用{% endif %}</dd>
     {% if can_see_storage %}
     <dt>存放地点</dt><dd>{{ game.current_storage_location or '未填写' }}</dd>
     {% endif %}

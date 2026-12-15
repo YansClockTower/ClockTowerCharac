@@ -27,9 +27,9 @@
           {% endif %}
         </div>
         <span class="game-card-name">{{ game.board_game_name }}</span>
-        <span class="game-card-meta">所有者：{{ game.owner }}</span>
+        <span class="game-card-meta">所有者：{{ game.owner_display or game.owner }}</span>
         {% if game.borrower %}
-          <span class="game-card-meta is-borrowed">借用者：{{ game.borrower }}</span>
+          <span class="game-card-meta is-borrowed">借用者：{{ game.borrower_display or game.borrower }}</span>
         {% else %}
           <span class="game-card-meta">未借用</span>
         {% endif %}

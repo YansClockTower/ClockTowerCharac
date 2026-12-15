@@ -47,6 +47,7 @@
       <h3>用户档案</h3>
       <table>
         <tr><td>用户名</td><td id="profile_username">-</td></tr>
+        <tr><td>昵称</td><td id="profile_nickname">-</td></tr>
         <tr><td>用户ID</td><td id="profile_id">-</td></tr>
         <tr><td>协会身份</td><td id="profile_association_role">-</td></tr>
         <tr><td>社会身份</td><td id="profile_social_role">-</td></tr>
@@ -76,6 +77,7 @@
     function renderProfile(data) {
       document.getElementById("profileView").style.display = "block";
       document.getElementById("profile_username").textContent = data.username || "-";
+      document.getElementById("profile_nickname").textContent = data.nickname || data.username || "-";
       document.getElementById("profile_id").textContent = data.id ?? "-";
       document.getElementById("profile_association_role").textContent = data.association_role || "普通玩家";
       document.getElementById("profile_social_role").textContent = data.social_role || "保密";

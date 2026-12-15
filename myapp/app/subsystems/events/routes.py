@@ -10,9 +10,11 @@ from app.identity.permissions import (
     ASSOCIATION_ROLE_COLUMN,
     CONTACT_INFO_COLUMN,
     MANAGE_ACCOUNT_PERMISSION,
+    NICKNAME_COLUMN,
     SCRIPT_BITMAP_COLUMN,
     SOCIAL_ROLE_COLUMN,
     ensure_user_permission_schema,
+    nicknames_for,
     user_is_admin,
     user_is_staff,
 )
@@ -213,8 +215,9 @@ def _ensure_temporary_user(user_db, username):
             {ACTIVITY_ORGANIZED_COUNT_COLUMN},
             {ACTIVITY_JOINED_COUNT_COLUMN},
             {ACTIVITY_ABSENT_COUNT_COLUMN},
-            lastLogin
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            lastLogin,
+            {NICKNAME_COLUMN}
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             username,
@@ -230,6 +233,7 @@ def _ensure_temporary_user(user_db, username):
             0,
             0,
             datetime.utcnow(),
+            username,
         ),
     )
 
@@ -304,8 +308,9 @@ def browse_events(user_info):
         current_user_is_staff=_is_staff(user_info),
         pigeon_tab_label=BROWSE_BOOKMARK_PIGEON_LABEL,
         now=datetime.now,
-        games=boardgames_api.list_picker_rows(),
+        games=_label_game_people(boardgames_api.list_picker_rows()),
         picker_owners=boardgames_api.PICKER_OWNER_FILTERS,
+        picker_owner_labels=nicknames_for(boardgames_api.PICKER_OWNER_FILTERS),
         self_brought_id=fixed.SELF_BROUGHT_GAME_ID,
         self_brought_name=fixed.SELF_BROUGHT_GAME_NAME,
         rally_cooldown=cooldown_remaining_seconds(RALLY_COOLDOWN_KIND, int(user_info["id"])),
@@ -1086,7 +1091,10 @@ def _chat_game_card(game_id):
         meta = ""
     owner = (game.get("owner") or "").strip()
     if owner:
-        meta = f"{meta} · {owner}" if meta else owner
+        from app.identity.permissions import nicknames_for
+
+        shown = nicknames_for([owner]).get(owner, owner)
+        meta = f"{meta} · {shown}" if meta else shown
     return {
         "game_id": gid,
         "game_name": game.get("board_game_name") or f"桌游 #{gid}",
@@ -1129,6 +1137,46 @@ def _chat_message_payload(message, current_user):
     return payload
 
 
+def _attach_sender_labels(payloads):
+    from app.identity.permissions import nicknames_for
+
+    present = [item for item in payloads if item]
+    labels = nicknames_for(item.get("sender") for item in present)
+    for item in present:
+        sender = item.get("sender") or ""
+        item["sender_label"] = sender if sender == "系统" else labels.get(sender, sender)
+    return payloads
+
+
+def _chat_payloads(messages, current_user):
+    payloads = [_chat_message_payload(message, current_user) for message in messages]
+    return _attach_sender_labels(payloads)
+
+
+def _chat_one(message, current_user):
+    if not message:
+        return None
+    return _chat_payloads([message], current_user)[0]
+
+
+def _label_game_people(games):
+    from app.identity.permissions import nicknames_for
+
+    names = []
+    for game in games or []:
+        names.append(game.get("owner") or "")
+        names.append(game.get("borrower") or "")
+    labels = nicknames_for(names)
+    for game in games or []:
+        owner = (game.get("owner") or "").strip()
+        borrower = (game.get("borrower") or "").strip()
+        if owner:
+            game["owner_display"] = labels.get(owner, owner)
+        if borrower:
+            game["borrower_display"] = labels.get(borrower, borrower)
+    return games
+
+
 @events_bp.route("/messages")
 @login_required_template
 def chat_list_route(user_info):
@@ -1163,7 +1211,7 @@ def chat_rally_route(user_info):
     return jsonify({
         "ok": True,
         "url": url_for("events.chat_room_route", kind=KIND_TMP, event_id=room["event_id"]),
-        "message": _chat_message_payload(message, user_info["name"]) if message else None,
+        "message": _chat_one(message, user_info["name"]) if message else None,
         "cooldown_seconds": remain,
     })
 
@@ -1208,7 +1256,7 @@ def chat_room_route(user_info, kind, event_id):
     if allowed:
         if not is_participant(room["id"], player):
             ensure_viewer(room["id"], player)
-        messages = [_chat_message_payload(m, player) for m in list_messages(room["id"])]
+        messages = _chat_payloads(list_messages(room["id"]), player)
         mark_read(room["id"], player)
         for row in boardgames_api.list_picker_rows():
             games.append(
@@ -1216,11 +1264,13 @@ def chat_room_route(user_info, kind, event_id):
                     "id": row["id"],
                     "name": row.get("board_game_name") or "",
                     "owner": row.get("owner") or "",
+                    "owner_display": "",
                     "min_players": row.get("min_players"),
                     "max_players": row.get("max_players"),
                     "image_url": _chat_game_image_url(row.get("image_path")),
                 }
             )
+        _label_game_people(games)
     is_organizer = bool(
         allowed and kind in CHAT_KINDS and player == (room.get("inviter") or "")
     )
@@ -1253,9 +1303,7 @@ def chat_poll_route(user_info, kind, event_id):
         after_id = int(request.args.get("after", 0))
     except (TypeError, ValueError):
         after_id = 0
-    messages = [
-        _chat_message_payload(m, player) for m in list_messages(room["id"], after_id=after_id)
-    ]
+    messages = _chat_payloads(list_messages(room["id"], after_id=after_id), player)
     mark_read(room["id"], player)
     return jsonify({"ok": True, "messages": messages})
 
@@ -1289,7 +1337,7 @@ def chat_send_route(user_info, kind, event_id):
             ok, err, message = post_message(room["id"], player, body or "")
     if not ok:
         return jsonify({"ok": False, "message": err or "发送失败。"}), 400
-    return jsonify({"ok": True, "message": _chat_message_payload(message, player)})
+    return jsonify({"ok": True, "message": _chat_one(message, player)})
 
 
 @events_bp.route("/messages/<kind>/<int:event_id>/announce", methods=["POST"])
@@ -1315,7 +1363,7 @@ def chat_announce_route(user_info, kind, event_id):
         return jsonify({"ok": False, "message": err or "发送失败。", "cooldown_seconds": remain}), status
     return jsonify({
         "ok": True,
-        "message": _chat_message_payload(message, player),
+        "message": _chat_one(message, player),
         "cooldown_seconds": remain,
     })
 

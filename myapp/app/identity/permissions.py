@@ -76,6 +76,9 @@ EMAIL_COLUMN = "email"
 EMAIL_VERIFIED_COLUMN = "email_verified"
 MEMBER_ORDER_NO_COLUMN = "member_order_no"
 MEMBER_REVIEW_NOTE_COLUMN = "member_review_note"
+NICKNAME_COLUMN = "nickname"
+NICKNAME_CHANGED_AT_COLUMN = "nickname_changed_at"
+NICKNAME_MAX_LEN = 20
 
 ASSOCIATION_ROLE_VALUES = ("普通玩家", "协会玩家", "核心玩家", "干事", "管理员")
 SOCIAL_ROLE_VALUES = ("交大学生", "华师学生", "校外人员", "保密")
@@ -265,6 +268,52 @@ def _build_bit_to_name_map(name_to_bit: Mapping[str, int]) -> Dict[int, str]:
     return {int(bit): name for name, bit in name_to_bit.items()}
 
 
+def display_name_of(user, fallback: str = "") -> str:
+    """给人看的名字：有昵称用昵称，否则用用户名。"""
+    if not user:
+        return fallback
+    nick = ""
+    name = ""
+    try:
+        if NICKNAME_COLUMN in user.keys():
+            nick = user[NICKNAME_COLUMN] or ""
+        name = user["name"] or ""
+    except Exception:
+        if isinstance(user, Mapping):
+            nick = user.get(NICKNAME_COLUMN) or ""
+            name = user.get("name") or ""
+    nick = str(nick).strip()
+    name = str(name).strip()
+    return nick or name or fallback
+
+
+def nicknames_for(names: Iterable[str]) -> Dict[str, str]:
+    """用户名 → 展示名。没有昵称或没有账号时，值就是用户名本身。"""
+    cleaned = []
+    seen = set()
+    for raw in names or []:
+        name = (raw or "").strip()
+        if not name or name == "系统" or name in seen:
+            continue
+        seen.add(name)
+        cleaned.append(name)
+    if not cleaned:
+        return {}
+    ensure_user_permission_schema()
+    conn = get_user_db()
+    placeholders = ",".join("?" * len(cleaned))
+    rows = conn.execute(
+        f"SELECT name, {NICKNAME_COLUMN} FROM user_info WHERE name IN ({placeholders})",
+        tuple(cleaned),
+    ).fetchall()
+    conn.close()
+    found = {}
+    for row in rows:
+        nick = (row[NICKNAME_COLUMN] or "").strip()
+        found[row["name"]] = nick or row["name"]
+    return {name: found.get(name, name) for name in cleaned}
+
+
 def _row_column_set(conn) -> set[str]:
     columns = conn.execute("PRAGMA table_info(user_info)").fetchall()
     return {row["name"] for row in columns}
@@ -321,6 +370,17 @@ def ensure_user_permission_schema() -> None:
         conn.execute(f"ALTER TABLE user_info ADD COLUMN {MEMBER_ORDER_NO_COLUMN} TEXT")
     if MEMBER_REVIEW_NOTE_COLUMN not in column_names:
         conn.execute(f"ALTER TABLE user_info ADD COLUMN {MEMBER_REVIEW_NOTE_COLUMN} TEXT")
+    if NICKNAME_COLUMN not in column_names:
+        conn.execute(f"ALTER TABLE user_info ADD COLUMN {NICKNAME_COLUMN} TEXT")
+    if NICKNAME_CHANGED_AT_COLUMN not in column_names:
+        conn.execute(f"ALTER TABLE user_info ADD COLUMN {NICKNAME_CHANGED_AT_COLUMN} TEXT")
+    conn.execute(
+        f"""
+        UPDATE user_info
+        SET {NICKNAME_COLUMN} = name
+        WHERE {NICKNAME_COLUMN} IS NULL OR TRIM({NICKNAME_COLUMN}) = ''
+        """
+    )
 
     try:
         conn.execute(

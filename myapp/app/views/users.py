@@ -28,6 +28,9 @@ from app.identity.permissions import (
     MANAGE_ACCOUNT_PERMISSION,
     LEGACY_MANAGE_ACCOUNT_COLUMN,
     MEMBER_ORDER_NO_COLUMN,
+    NICKNAME_CHANGED_AT_COLUMN,
+    NICKNAME_COLUMN,
+    NICKNAME_MAX_LEN,
     MEMBER_REVIEW_NOTE_COLUMN,
     PERMISSION_BOTC_EDITION_AUTHOR,
     PERMISSION_STORYTELLER,
@@ -39,6 +42,7 @@ from app.identity.permissions import (
     build_permission_update_fields,
     enrich_user_permissions,
     ensure_user_permission_schema,
+    display_name_of,
     permission_bitmap_descriptions,
     user_is_admin,
 )
@@ -178,6 +182,7 @@ def _serialize_user_profile(user):
     return {
         "status": "success",
         "username": user["name"],
+        "nickname": display_name_of(user),
         "id": user["id"],
         PERMISSION_STORYTELLER: user[PERMISSION_STORYTELLER],
         PERMISSION_BOTC_EDITION_AUTHOR: user[PERMISSION_BOTC_EDITION_AUTHOR],
@@ -201,6 +206,44 @@ def _serialize_user_profile(user):
     }
 
 
+def _parse_nickname_changed_at(value):
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    for fmt in ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.datetime.strptime(text[:26], fmt)
+        except ValueError:
+            continue
+    try:
+        return datetime.datetime.fromisoformat(text.replace("Z", ""))
+    except ValueError:
+        return None
+
+
+def _nickname_cooldown_remaining(changed_at):
+    when = _parse_nickname_changed_at(changed_at)
+    if when is None:
+        return None
+    until = when + datetime.timedelta(hours=48)
+    now = datetime.datetime.utcnow()
+    if now >= until:
+        return None
+    return until - now
+
+
+def _format_cooldown(delta):
+    total = int(delta.total_seconds())
+    if total < 60:
+        return "不到 1 分钟"
+    hours, minutes = divmod(total // 60, 60)
+    if hours:
+        return f"{hours} 小时 {minutes} 分钟"
+    return f"{minutes} 分钟"
+
+
 # ---------------- 路由 ----------------
 @users_bp.route("/")
 @login_required_template
@@ -213,7 +256,50 @@ def user_page(user_info):
     if profile is not None:
         profile = dict(profile)
         profile["member_credential_status"] = membership_credential_status(profile)
+        profile["display_name"] = display_name_of(profile)
+        remain = _nickname_cooldown_remaining(profile.get(NICKNAME_CHANGED_AT_COLUMN))
+        profile["nickname_locked"] = remain is not None
+        profile["nickname_cooldown_text"] = _format_cooldown(remain) if remain else ""
     return render_template("view_user.html", user_info=profile)
+
+
+@users_bp.route("/nickname", methods=["POST"])
+@login_required_template
+def update_nickname(user_info):
+    nickname = (request.form.get("nickname") or "").strip()
+    if not nickname or len(nickname) > NICKNAME_MAX_LEN:
+        flash(f"昵称需要 1 到 {NICKNAME_MAX_LEN} 个字。", "error")
+        return redirect(url_for("users.user_page"))
+
+    ensure_user_permission_schema()
+    user_db = get_user_db()
+    row = user_db.execute(
+        f"SELECT name, {NICKNAME_COLUMN}, {NICKNAME_CHANGED_AT_COLUMN} FROM user_info WHERE id=?",
+        (user_info["id"],),
+    ).fetchone()
+    if not row:
+        user_db.close()
+        flash("未找到该用户。", "error")
+        return redirect(url_for("users.user_page"))
+    current = ((row[NICKNAME_COLUMN] or "").strip() or (row["name"] or "").strip())
+    if nickname == current:
+        user_db.close()
+        flash("昵称没有变化。", "error")
+        return redirect(url_for("users.user_page"))
+    remain = _nickname_cooldown_remaining(row[NICKNAME_CHANGED_AT_COLUMN])
+    if remain is not None:
+        user_db.close()
+        flash(f"48 小时内只能修改一次昵称，还需等待 {_format_cooldown(remain)}。", "error")
+        return redirect(url_for("users.user_page"))
+    changed_at = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+    user_db.execute(
+        f"UPDATE user_info SET {NICKNAME_COLUMN}=?, {NICKNAME_CHANGED_AT_COLUMN}=? WHERE id=?",
+        (nickname, changed_at, user_info["id"]),
+    )
+    user_db.commit()
+    user_db.close()
+    flash("昵称已更新。", "success")
+    return redirect(url_for("users.user_page"))
 
 
 @users_bp.route("/profile/<int:user_id>", methods=["GET"])
@@ -356,9 +442,10 @@ def register():
                 {ACTIVITY_ABSENT_COUNT_COLUMN},
                 {EMAIL_COLUMN},
                 {EMAIL_VERIFIED_COLUMN},
-                lastLogin
+                lastLogin,
+                {NICKNAME_COLUMN}
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 username,
                 hashed_pw,
@@ -375,6 +462,7 @@ def register():
                 email,
                 1,
                 datetime.datetime.utcnow(),
+                username,
             ),
         )
     user_db.commit()

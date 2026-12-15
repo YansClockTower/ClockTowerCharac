@@ -7,7 +7,7 @@
   {% else %}
   <span class="player-tag{% if extra_class %} {{ extra_class }}{% endif %}{% if pid == current_user %} current-player-tag{% endif %}">
   {% endif %}
-      {{ pid }}
+      {{ attendance.display_name or pid }}
       {% if attendance.note %}({{ attendance.note }}){% endif %}
       {% set nf = attendance.friends|default(0)|int %}
       {% if nf > 0 %}+{{ attendance.friends }}人{% endif %}
@@ -82,7 +82,7 @@
                 <div class="event-info">
                     <p>
                         <strong>活动类型:</strong> {{ event.event_type or '其他' }}{% if member_only %} <span style="font-size:0.85em;color:#856404;">（会员专属）</span>{% endif %}<br>
-                        <strong>组织者:</strong> {{ event.inviter }}
+                        <strong>组织者:</strong> {{ event.inviter_display or event.inviter }}
                         {% set can_see_chat = (not archived) and (current_user_is_admin or event.is_attending or event.inviter == current_user) %}
                         {% if can_see_chat %}
                         {% with name=event.inviter, wechat=event.inviter_wechat, chat_kind='free', chat_event_id=event.id %}{% include "_organizer_wechat_btn.html" %}{% endwith %}

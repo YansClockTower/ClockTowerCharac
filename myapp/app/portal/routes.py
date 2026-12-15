@@ -4,6 +4,7 @@ from pathlib import Path
 from flask import Blueprint, render_template
 
 from app.identity import get_current_user
+from app.identity.permissions import display_name_of
 
 portal_bp = Blueprint("portal", __name__, template_folder="templates")
 
@@ -41,7 +42,7 @@ def _csv_cell(row, *keys):
 def index():
     user = get_current_user(update_last_login=False)
     if user:
-        username = user["name"]
+        username = display_name_of(user)
         userid = user["id"]
         show_join_recruit_group = False
     else:

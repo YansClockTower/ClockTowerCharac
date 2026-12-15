@@ -43,7 +43,7 @@
 
   function optionLabel(g) {
     const parts = [g.board_game_name || ("#" + g.id)];
-    if (g.owner) parts.push("所有者:" + g.owner);
+    if (g.owner) parts.push("所有者:" + (g.owner_display || g.owner));
     const minp = g.min_players;
     const maxp = g.max_players;
     if (minp != null || maxp != null) {
@@ -87,7 +87,8 @@
       if (!matchesOwnerFilter(g)) return;
       const name = (g.board_game_name || "").toLowerCase();
       const owner = (g.owner || "").toLowerCase();
-      if (q && name.indexOf(q) < 0 && owner.indexOf(q) < 0 && String(g.id).indexOf(q) < 0) return;
+      const ownerLabel = (g.owner_display || g.owner || "").toLowerCase();
+      if (q && name.indexOf(q) < 0 && owner.indexOf(q) < 0 && ownerLabel.indexOf(q) < 0 && String(g.id).indexOf(q) < 0) return;
       const blocked = blockedForCurrentUser(g);
       const li = document.createElement("li");
       li.className = "game-picker-option"
@@ -100,11 +101,11 @@
       li.innerHTML = "<span class='gp-name'></span><span class='gp-meta'></span>";
       li.querySelector(".gp-name").textContent = g.board_game_name || ("#" + g.id);
       const metaBits = [];
-      if (g.owner) metaBits.push(g.owner);
+      if (g.owner) metaBits.push(g.owner_display || g.owner);
       if (g.min_players != null || g.max_players != null) {
         metaBits.push((g.min_players != null ? g.min_players : "?") + "-" + (g.max_players != null ? g.max_players : "?") + "人");
       }
-      if (blocked) metaBits.push("借用中：" + borrowerOf(g) + "，无法选择");
+      if (blocked) metaBits.push("借用中：" + (g.borrower_display || borrowerOf(g)) + "，无法选择");
       else if (borrowerOf(g)) metaBits.push("借用中（你）");
       li.querySelector(".gp-meta").textContent = metaBits.join(" · ");
       list.appendChild(li);
