@@ -2,8 +2,15 @@
 
 {% block title %}桌游协会 - 活动板{% endblock %}
 
+{% set preview = request.args.get('theme') if config.DEBUG else none %}
+{% set today = now().date() %}
+{% set christmas = preview == 'christmas' or (preview != 'default' and today.month == 12 and 20 <= today.day <= 26) %}
+
 {% block extra_css %}
     <link rel="stylesheet" href="{{ url_for('events.static', filename='browse.css') }}">
+    {% if christmas %}
+    <link rel="stylesheet" href="{{ url_for('events.static', filename='christmas.css') }}">
+    {% endif %}
 {% endblock %}
 
 {% block content %}
@@ -21,21 +28,22 @@
 
         <nav class="browse-tabs" aria-label="活动列表视图">
             <a class="browse-tab {% if browse_tab == 'all' %}is-active{% endif %}"
-               href="{{ url_for('events.browse_events') }}">全部</a>
+               href="{{ url_for('events.browse_events', theme=preview) }}">全部</a>
             <a class="browse-tab {% if browse_tab == 'pigeon' %}is-active{% endif %}"
-               href="{{ url_for('events.browse_events', tab='pigeon') }}">{{ pigeon_tab_label|default('社团周常活动') }}</a>
+               href="{{ url_for('events.browse_events', theme=preview, tab='pigeon') }}">{{ pigeon_tab_label|default('社团周常活动') }}</a>
             <a class="browse-tab {% if browse_tab == 'my' %}is-active{% endif %}"
-               href="{{ url_for('events.browse_events', tab='my') }}">我的活动</a>
+               href="{{ url_for('events.browse_events', theme=preview, tab='my') }}">我的活动</a>
         </nav>
 
         {# 活动列表容器：events_total、browse_tab、has_more_browse；行模板见 browse_cards_mixed.html #}
         {% if events_total == 0 %}
+            {% if christmas %}<img class="christmas-empty" src="{{ url_for('events.static', filename='img/christmas/tree.svg') }}" alt="">{% endif %}
             {% if browse_tab == 'light' %}
-                <p>当前没有「轻桌游聚会」类型活动。<a href="{{ url_for('events.browse_events') }}">查看全部</a> 或 <a href="{{ url_for('events.choose_event_mode') }}">添加活动</a>。</p>
+                <p>当前没有「轻桌游聚会」类型活动。<a href="{{ url_for('events.browse_events', theme=preview) }}">查看全部</a> 或 <a href="{{ url_for('events.choose_event_mode') }}">添加活动</a>。</p>
             {% elif browse_tab == 'pigeon' %}
-                <p>当前没有「{{ pigeon_tab_label|default('社团周常活动') }}」。<a href="{{ url_for('events.browse_events') }}">查看全部</a>{% if current_user_is_staff %} 或 <a href="{{ url_for('events.fixed_add_route') }}">发布一场</a>{% endif %}。</p>
+                <p>当前没有「{{ pigeon_tab_label|default('社团周常活动') }}」。<a href="{{ url_for('events.browse_events', theme=preview) }}">查看全部</a>{% if current_user_is_staff %} 或 <a href="{{ url_for('events.fixed_add_route') }}">发布一场</a>{% endif %}。</p>
             {% elif browse_tab == 'my' %}
-                <p>暂无您组织或已报名的活动。<a href="{{ url_for('events.browse_events') }}">查看全部</a> 或 <a href="{{ url_for('events.choose_event_mode') }}">添加活动</a>。</p>
+                <p>暂无您组织或已报名的活动。<a href="{{ url_for('events.browse_events', theme=preview) }}">查看全部</a> 或 <a href="{{ url_for('events.choose_event_mode') }}">添加活动</a>。</p>
             {% else %}
                 <p>目前还没有活动信息。去 <a href="{{ url_for('events.choose_event_mode') }}">添加一个</a> 吧！</p>
             {% endif %}
@@ -48,8 +56,6 @@
         <div id="browse-scroll-sentinel" class="browse-scroll-sentinel" aria-hidden="true"></div>
         {% endif %}
         {% endif %}
-        
-
     </div>
 
     <div id="rallyModal" class="app-modal" hidden>

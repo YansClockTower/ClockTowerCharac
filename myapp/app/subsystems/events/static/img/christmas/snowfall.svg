@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220">
+  <defs>
+    <g id="flake" stroke="#accac8" stroke-linecap="round" stroke-width="2" fill="none">
+      <path id="axis" d="M0-15V15M-4-11l4 4 4-4M-4 11l4-4 4 4"/>
+      <use href="#axis" transform="rotate(60)"/><use href="#axis" transform="rotate(-60)"/>
+    </g>
+    <path id="star" fill="#deb061" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z"/>
+  </defs>
+  <g opacity=".55">
+    <use href="#flake" x="42" y="41"/><use href="#flake" transform="translate(166 148) scale(.75)"/>
+    <use href="#star" x="99" y="103"/><use href="#star" x="217" y="56"/>
+    <use href="#star" x="61" y="180"/>
+    <g fill="#98bdbd"><circle cx="181" cy="77" r="2"/><circle cx="27" cy="120" r="2"/><circle cx="115" cy="200" r="1.5"/><circle cx="140" cy="26" r="2"/></g>
+  </g>
+</svg>

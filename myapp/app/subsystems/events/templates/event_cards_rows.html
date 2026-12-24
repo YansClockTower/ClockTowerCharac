@@ -17,7 +17,7 @@
     {% set archived = ((event.signcode|string)|trim == '0') %}
     {% set status_class = "" %}
     {% set status_text = "" %}
-    {% if archived %}
+    {% if event.ended %}
         {% set status_class = "status-archived" %}
         {% set status_text = "(活动已结束)" %}
     {% elif event.maxplayer and event.attendee_count >= event.maxplayer %}
@@ -43,20 +43,12 @@
     {% set member_only = false %}
     {% set can_join = true %}
     {% set show_schedule = true %}
-    {% set fold_time = event.time_range_label or (event.starttime or "")|replace("T", " ") %}
-    {% set fold_place = event.location or "" %}
-    {% if fold_time and fold_place %}
-        {% set fold_sub = fold_time ~ " · " ~ fold_place %}
-    {% else %}
-        {% set fold_sub = fold_time or fold_place %}
-    {% endif %}
     {% set fold_title = event.name %}
-    {% set fold_badge = none %}
     {% set fold_min = event.minplayer if event.minplayer is not none else "—" %}
     {% set fold_cur = event.attendee_count if event.attendee_count is not none else 0 %}
     {% set fold_max = event.maxplayer if event.maxplayer is not none else "—" %}
 
-    <div class="event-item {{ status_class }}">
+    <div class="event-item {{ status_class }}" data-type="{{ event.event_type or '其他' }}">
         {% include "_event_fold_bar.html" %}
         <div class="event-fold-body">
         <div class="event-details">

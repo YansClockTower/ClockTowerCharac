@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-42 -42 596 596" stroke-linejoin="round" stroke-linecap="round">
+  <title>wolf-howl — Icons made by Lorc, Game-icons.net (CC BY 3.0); recolored and illustrated for Lightboard</title>
+  <metadata>https://game-icons.net/1x1/lorc/wolf-howl.html | https://creativecommons.org/licenses/by/3.0/</metadata>
+  <defs>
+    <linearGradient id="paint" x2=".28" y2="1"><stop stop-color="#ffe6ac"/><stop offset="1" stop-color="#b482fa"/></linearGradient>
+    <linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#fff7b0"/><stop offset=".55" stop-color="#ffc632"/><stop offset="1" stop-color="#ff8729"/></linearGradient>
+    <path id="icon" d="M255.563 22.094c-126.81 0-229.594 102.784-229.594 229.594 0 25.4 4.132 49.846 11.75 72.687 40.154-24.203 76.02-41.17 107.56-52.03-35.752 5.615-66.405 23.66-109.843 4 31.552-27.765 87.682-65.842 138.532-71.658 26.58-21.615 68.113-43.962 89.655-37.28 30.492-26.873 67.982-61.093 108.125-85.75 10.667 16.156 17.124 35.94 12.563 57.874-80.37 20.205-61.692 148.928 13.468 67.44 6.348 13.064 9.41 26.665 9.095 41.436-32.675 33.83-66.97 63.026-101.938 87.906.466 23.99-5.605 52.915-19 84.813-5.635 13.42-7.33 36.406 22.875 53.97 101.14-24.012 176.375-114.924 176.375-223.408 0-126.81-102.815-229.593-229.625-229.593zm3.312 164.375c-17.835 2.22-32.794 9.046-45.844 18.968 12.083-.036 25.612 2.882 37.5 6.156 6.208-6.698 10.236-18.52 8.345-25.125z"/>
+    <filter id="cut" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="22" result="edge"/>
+      <feFlood flood-color="white"/>
+      <feComposite in2="edge" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#cut)">
+    <circle cx="256" cy="252" r="239" fill="#271b49" stroke="#271b49" stroke-width="16"/><use href="#icon" fill="url(#paint)" stroke="#271b49" stroke-width="0"/><path d="M59 378l117-77-47 73 128-54-83 76 60-11-46 75Z" fill="#714fc1" stroke="#271b49" stroke-width="0"/><path d="M207 206q25-24 54-22l-10 31Z" fill="url(#gold)" stroke="#271b49" stroke-width="0"/>
+    <path d="M126 54l15.299999999999999 35.699999999999996 35.699999999999996 15.299999999999999 -35.699999999999996 15.299999999999999 -15.299999999999999 35.699999999999996 -15.299999999999999 -35.699999999999996 -35.699999999999996 -15.299999999999999 35.699999999999996 -15.299999999999999Z" fill="url(#gold)" stroke="#271b49" stroke-width="10"/><path d="M42 168l7.199999999999999 16.799999999999997 16.799999999999997 7.199999999999999 -16.799999999999997 7.199999999999999 -7.199999999999999 16.799999999999997 -7.199999999999999 -16.799999999999997 -16.799999999999997 -7.199999999999999 16.799999999999997 -7.199999999999999Z" fill="url(#gold)" stroke="#271b49" stroke-width="10"/><path d="M445 316l12.9 30.099999999999998 30.099999999999998 12.9 -30.099999999999998 12.9 -12.9 30.099999999999998 -12.9 -30.099999999999998 -30.099999999999998 -12.9 30.099999999999998 -12.9Z" fill="url(#gold)" stroke="#271b49" stroke-width="10"/>
+  </g>
+</svg>

@@ -422,6 +422,11 @@ def is_event_archived(event) -> bool:
     return str(sc).strip() == ARCHIVED_SIGNCODE
 
 
+def is_event_ended(event, now):
+    end = _parse_stored_time(event.get("endtime"))
+    return is_event_archived(event) or (end is not None and end <= now)
+
+
 def archive_event(event_id):
     """将活动标记为已归档（不删除记录与报名），并关闭临时聊天室。"""
     db = get_db()

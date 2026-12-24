@@ -1,8 +1,17 @@
 {# 混合列表：自由聚会 + 固定聚会卡片 #}
-{% set free_events = events | selectattr('mode', 'ne', 'fixed') | list %}
-{% set fixed_only = events | selectattr('mode', 'equalto', 'fixed') | list %}
-{# 保序：按传入 events 顺序逐条渲染 #}
+{% set today = now().date() %}
 {% for event in events %}
+  {% if event.ended_start %}
+    <h3 class="browse-divider browse-archive">以下活动已结束</h3>
+  {% endif %}
+  {% set day = event.day_heading if current_user_is_member else event.public_day_heading %}
+  {% if day %}
+    {% set ahead = (day - today).days %}
+    <h3 class="browse-divider">
+      {% if ahead in (0, 1) %}<span>{{ "今天" if ahead == 0 else "明天" }}</span>{% endif %}
+      <time datetime="{{ day }}">{% if day.year != today.year %}{{ day.year }}年{% endif %}{{ day.month }}月{{ day.day }}日 周{{ "一二三四五六日"[day.weekday()] }}</time>
+    </h3>
+  {% endif %}
   {% if event.mode == 'fixed' %}
     {% with events=[event] %}
       {% include "fixed_event_cards_rows.html" %}
