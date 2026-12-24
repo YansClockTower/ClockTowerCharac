@@ -44,12 +44,11 @@
     {% set can_join = true %}
     {% set show_schedule = true %}
     {% set fold_title = event.name %}
-    {% set fold_badge = none %}
     {% set fold_min = event.minplayer if event.minplayer is not none else "—" %}
     {% set fold_cur = event.attendee_count if event.attendee_count is not none else 0 %}
     {% set fold_max = event.maxplayer if event.maxplayer is not none else "—" %}
 
-    <div class="event-item {{ status_class }}">
+    <div class="event-item {{ status_class }}" data-type="{{ event.event_type or '其他' }}">
         {% include "_event_fold_bar.html" %}
         <div class="event-fold-body">
         <div class="event-details">

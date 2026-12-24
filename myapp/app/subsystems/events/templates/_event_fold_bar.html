@@ -1,8 +1,6 @@
 <button type="button" class="event-fold-bar" aria-expanded="false">
   <span class="event-fold-main">
-    <span class="event-fold-title">
-      {% if fold_badge %}<span class="fixed-badge">{{ fold_badge }}</span>{% endif %}{{ fold_title }}
-    </span>
+    <span class="event-fold-title">{{ fold_title }}</span>
     <span class="event-fold-sub">
       {% if event.members_only and not current_user_is_member %}
         正式会员活动，验证会员后可参与
