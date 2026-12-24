@@ -15,14 +15,16 @@
   {% if rallies %}
   <div class="chat-rally-inbox" aria-label="号召请求">
     {% for rally in rallies %}
-    <div class="chat-rally-row">
+    <div class="chat-rally-row{% if rally.ignored %} is-ignored{% endif %}">
       <span class="chat-rally-main">
         <span class="chat-rally-title">{{ rally.title }}</span>
         <span class="chat-rally-preview">{{ rally.caller_label }}：{{ rally.preview }}</span>
       </span>
       <span class="chat-rally-actions">
         <form method="post" action="{{ url_for('events.chat_rally_join_route', event_id=rally.event_id) }}"><button type="submit" class="chat-rally-join">加入</button></form>
+        {% if not rally.ignored %}
         <form method="post" action="{{ url_for('events.chat_rally_ignore_route', event_id=rally.event_id) }}"><button type="submit" class="chat-rally-ignore">忽略</button></form>
+        {% endif %}
       </span>
     </div>
     {% endfor %}
@@ -33,7 +35,7 @@
   {% elif rooms %}
   <div class="chat-list">
     {% for room in rooms %}
-    <a class="chat-list-row" href="{{ url_for('events.chat_room_route', kind=room.event_kind, event_id=room.event_id) }}">
+    <a class="chat-list-row{% if room.is_rally %} is-rally{% endif %}" href="{{ url_for('events.chat_room_route', kind=room.event_kind, event_id=room.event_id) }}">
       <span class="chat-list-main">
         <span class="chat-list-name">{{ room.event_name }}</span>
         <span class="chat-list-preview">{{ room.preview }}</span>

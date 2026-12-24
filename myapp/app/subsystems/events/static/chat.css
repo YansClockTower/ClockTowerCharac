@@ -83,8 +83,8 @@
 
 .chat-rally-inbox {
   flex: 0 0 auto;
-  background: #fff4d6;
-  border-bottom: 1px solid #f0d48a;
+  background: #fff;
+  border-bottom: 1px solid #eee;
 }
 
 .chat-rally-row {
@@ -94,6 +94,20 @@
   padding: 10px 12px;
   background: #ffe9a8;
   border-bottom: 1px solid #f0d48a;
+}
+
+.chat-rally-row.is-ignored {
+  background: #fff;
+  border-bottom-color: #f0f0f0;
+}
+
+.chat-rally-row.is-ignored .chat-rally-title {
+  color: #222;
+  font-weight: 650;
+}
+
+.chat-rally-row.is-ignored .chat-rally-preview {
+  color: #888;
 }
 
 .chat-rally-row:last-child {
@@ -193,6 +207,18 @@
 
 .chat-list-row:hover {
   background: #f7f7f7;
+}
+
+.chat-list-row.is-rally {
+  background: #e8f6ee;
+}
+
+.chat-list-row.is-rally:hover {
+  background: #dcf0e4;
+}
+
+.chat-list-row.is-rally .chat-list-name {
+  color: #0b7a3e;
 }
 
 .chat-list-main {

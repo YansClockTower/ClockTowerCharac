@@ -3,7 +3,8 @@
 自由聚会与固定聚会各一间，用 event_kind 区分撞号的 id。
 号召房间的 event_kind 为 tmp，event_id 单独递增，链接是 /messages/tmp/<id>。
 号召房间自创建起 24 小时后删除。
-未加入且未忽略的号召会高亮出现在消息列表顶部。
+未加入的号召出现在消息列表顶部；忽略后仍显示，只是不再高亮。
+活动结束后，对应聊天室从列表中消失。
 """
 
 import os
@@ -155,9 +156,10 @@ def note_left(db, kind, event_id, player):
 
 
 def list_rooms_for(player, *, is_admin=False):
-    """参与者看到自己的聊天室；管理员额外看到所有未归档活动的聊天室。
+    """参与者看到自己的聊天室；管理员额外看到所有未结束活动的聊天室。
 
     号召房间只对已加入的人显示，管理员也不会看到自己没打开过的号召。
+    已加入的号召房间排在列表最前。
     """
     db = _db()
     rows = db.execute(
@@ -176,6 +178,16 @@ def list_rooms_for(player, *, is_admin=False):
                 WHEN r.event_kind = ? THEN e.starttime
                 ELSE f.starttime
             END AS starttime,
+            CASE
+                WHEN r.event_kind = ? THEN NULL
+                WHEN r.event_kind = ? THEN e.endtime
+                ELSE f.endtime
+            END AS endtime,
+            CASE
+                WHEN r.event_kind = ? THEN NULL
+                WHEN r.event_kind = ? THEN e.signcode
+                ELSE f.signcode
+            END AS signcode,
             rd.last_read_message_id AS last_read_message_id,
             (
                 SELECT CASE
@@ -219,6 +231,10 @@ def list_rooms_for(player, *, is_admin=False):
             KIND_FREE,
             KIND_TMP,
             KIND_FREE,
+            KIND_TMP,
+            KIND_FREE,
+            KIND_TMP,
+            KIND_FREE,
             player,
             KIND_FREE,
             KIND_FIXED,
@@ -231,6 +247,8 @@ def list_rooms_for(player, *, is_admin=False):
     rooms = []
     for row in rows:
         item = dict(row)
+        if item["event_kind"] != KIND_TMP and _event_is_over(item):
+            continue
         last_id = int(item["last_id"] or 0)
         # 管理员尚未进入过的房间不计入未读，避免顶栏信件图标被刷爆
         if item["last_read_message_id"] is None:
@@ -241,13 +259,15 @@ def list_rooms_for(player, *, is_admin=False):
         item["preview"] = _snippet(item.get("last_body"))
         item["time_label"] = format_chat_time(item.get("last_at") or "")
         item["sort_key"] = item.get("last_at") or item.get("starttime") or ""
+        item["is_rally"] = item["event_kind"] == KIND_TMP
         rooms.append(item)
     rooms.sort(key=lambda r: r["sort_key"], reverse=True)
+    rooms.sort(key=lambda r: 0 if r["is_rally"] else 1)
     return rooms
 
 
 def list_pending_rallies(player):
-    """尚未加入、也未忽略的号召。每人一行，新的在前。"""
+    """尚未加入的号召。忽略后仍列出，只是不再高亮。过期或已加入后消失。"""
     player = (player or "").strip()
     if not player:
         return []
@@ -272,28 +292,30 @@ def list_pending_rallies(player):
             (
                 SELECT MIN(m.created_at) FROM event_chat_messages m
                 WHERE m.room_id = r.id
-            ) AS created_at
+            ) AS created_at,
+            EXISTS (
+                SELECT 1 FROM event_chat_rally_ignores ig
+                WHERE ig.room_id = r.id AND ig.player = ?
+            ) AS ignored
         FROM event_chat_rooms r
         WHERE r.event_kind = ?
           AND NOT EXISTS (
             SELECT 1 FROM event_chat_reads rd
             WHERE rd.room_id = r.id AND rd.player = ?
           )
-          AND NOT EXISTS (
-            SELECT 1 FROM event_chat_rally_ignores ig
-            WHERE ig.room_id = r.id AND ig.player = ?
-          )
         ORDER BY r.id DESC
         """,
-        (SYSTEM_SENDER, SYSTEM_SENDER, KIND_TMP, player, player),
+        (SYSTEM_SENDER, SYSTEM_SENDER, player, KIND_TMP, player),
     ).fetchall()
     rallies = []
     for row in rows:
         item = dict(row)
         item["event_kind"] = KIND_TMP
+        item["ignored"] = bool(item.get("ignored"))
         item["preview"] = _snippet(item.get("body"))
         item["time_label"] = format_chat_time(item.get("created_at") or "")
         rallies.append(item)
+    rallies.sort(key=lambda r: (1 if r["ignored"] else 0, -int(r["room_id"])))
     return rallies
 
 
@@ -346,41 +368,15 @@ def ignore_rally(event_id, player):
 
 
 def has_unread(player, *, is_admin=False):
-    """未读：本人聊天室有新消息，或还有高亮中的号召请求。"""
+    """未读：本人仍开放的聊天室有新消息，或还有高亮中的号召请求。"""
     del is_admin
     if has_pending_rally(player):
         return True
-    db = _db()
-    row = db.execute(
-        """
-        SELECT 1
-        FROM event_chat_reads rd
-        JOIN event_chat_rooms r ON r.id = rd.room_id
-        LEFT JOIN events e
-            ON r.event_kind = ? AND e.id = r.event_id
-            AND TRIM(COALESCE(e.signcode, '')) != '0'
-        LEFT JOIN fixed_events f
-            ON r.event_kind = ? AND f.id = r.event_id
-            AND TRIM(COALESCE(f.signcode, '')) != '0'
-        WHERE rd.player = ?
-          AND (
-            (r.event_kind = ? AND e.id IS NOT NULL)
-            OR (r.event_kind = ? AND f.id IS NOT NULL)
-            OR r.event_kind = ?
-          )
-          AND EXISTS (
-            SELECT 1 FROM event_chat_messages m
-            WHERE m.room_id = r.id AND m.id > rd.last_read_message_id
-          )
-        LIMIT 1
-        """,
-        (KIND_FREE, KIND_FIXED, player, KIND_FREE, KIND_FIXED, KIND_TMP),
-    ).fetchone()
-    return row is not None
+    return any(room.get("unread") for room in list_rooms_for(player, is_admin=False))
 
 
 def get_open_room(kind, event_id):
-    """未归档活动的聊天室，或仍在的号召房间。不存在或已关闭则返回 None。"""
+    """未结束活动的聊天室，或仍在的号召房间。不存在、已结束或已关闭则返回 None。"""
     if kind == KIND_TMP:
         return _tmp_room(event_id)
     if kind not in CHAT_KINDS:
@@ -390,7 +386,7 @@ def get_open_room(kind, event_id):
     if room_id is None:
         return None
     event = _event_row(db, kind, event_id)
-    if event is None or _is_archived_signcode(event["signcode"]):
+    if event is None or _event_is_over(event):
         return None
     start = (event.get("starttime") or "").replace("T", " ").strip()
     location = (event.get("location") or "").strip()
@@ -416,18 +412,16 @@ def is_participant(room_id, player):
 
 def can_access_room(room_id, player, *, is_admin=False):
     """报名者、组织者（已有读游标）或管理员可进入未关闭聊天室。"""
-    if is_participant(room_id, player):
-        return True
-    if not is_admin:
-        return False
     db = _db()
     row = db.execute(
         "SELECT event_kind, event_id FROM event_chat_rooms WHERE id = ?",
         (int(room_id),),
     ).fetchone()
-    if row is None:
+    if row is None or get_open_room(row["event_kind"], row["event_id"]) is None:
         return False
-    return get_open_room(row["event_kind"], row["event_id"]) is not None
+    if is_participant(room_id, player):
+        return True
+    return bool(is_admin)
 
 
 def ensure_viewer(room_id, player):
@@ -939,14 +933,14 @@ def _event_row(db, kind, event_id):
         if not _table_exists(db, "events"):
             return None
         row = db.execute(
-            "SELECT id, name, inviter, signcode, starttime, location FROM events WHERE id = ?",
+            "SELECT id, name, inviter, signcode, starttime, endtime, location FROM events WHERE id = ?",
             (int(event_id),),
         ).fetchone()
     elif kind == KIND_FIXED:
         if not _table_exists(db, "fixed_events"):
             return None
         row = db.execute(
-            "SELECT id, name, inviter, signcode, starttime, location FROM fixed_events WHERE id = ?",
+            "SELECT id, name, inviter, signcode, starttime, endtime, location FROM fixed_events WHERE id = ?",
             (int(event_id),),
         ).fetchone()
     else:
@@ -956,6 +950,16 @@ def _event_row(db, kind, event_id):
 
 def _is_archived_signcode(signcode):
     return str(signcode or "").strip() == "0"
+
+
+def _event_is_over(event):
+    """活动已归档，或结束时间已到。"""
+    if not event:
+        return True
+    if _is_archived_signcode(event.get("signcode")):
+        return True
+    end = _parse_db_time(event.get("endtime"))
+    return end is not None and end <= datetime.now()
 
 
 def _backfill_rooms(db):
