@@ -89,6 +89,32 @@
 .browse-events-list {
     min-height: 40px;
 }
+.browse-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1.4rem 0 0.75rem;
+    font-size: 1rem;
+    color: #344054;
+}
+.browse-divider::after,
+.browse-archive::before {
+    content: "";
+    flex: 1;
+    border-top: 1px solid #cbd5df;
+}
+.browse-divider span {
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.35rem;
+    background: #e4f0ff;
+    color: #15539b;
+    font-size: 0.875rem;
+}
+.browse-archive {
+    margin-top: 2rem;
+    color: #606975;
+    font-size: 0.9rem;
+}
 .browse-load-status {
     text-align: center;
     color: #666;
@@ -179,6 +205,12 @@
     font-size: 0.88rem;
     line-height: 1.4;
     word-break: break-word;
+}
+.event-fold-sub time {
+    font-size: 1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    word-break: normal;
 }
 .event-fold-side {
     display: flex;

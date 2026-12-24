@@ -3,9 +3,14 @@
     <span class="event-fold-title">
       {% if fold_badge %}<span class="fixed-badge">{{ fold_badge }}</span>{% endif %}{{ fold_title }}
     </span>
-    {% if fold_sub %}
-    <span class="event-fold-sub">{{ fold_sub }}</span>
-    {% endif %}
+    <span class="event-fold-sub">
+      {% if event.members_only and not current_user_is_member %}
+        正式会员活动，验证会员后可参与
+      {% else %}
+        <time datetime="{{ event.starttime }}">{{ event.time_range_label.partition(" ")[2] }}</time>
+        {% if event.location %} · {{ event.location }}{% endif %}
+      {% endif %}
+    </span>
   </span>
   <span class="event-fold-side">
     <span class="event-fold-count">{{ fold_min }}/<span class="event-fold-count-cur">{{ fold_cur }}</span>/{{ fold_max }}</span>

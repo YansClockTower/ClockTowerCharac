@@ -15,6 +15,7 @@ from app.subsystems.events.dbutil import (
     gathering_spec,
     get_db,
     is_event_archived,
+    is_event_ended,
     normalize_gathering_kind,
     signup_time_conflict,
 )
@@ -760,7 +761,7 @@ def signin_fixed_event(event_id, player, code) -> Tuple[bool, Optional[str]]:
 
 
 def merge_browse_items(free_events, fixed_events, limit=None, offset=0):
-    """按 starttime 降序合并，再分页。条目均带 mode。"""
+    """已结束活动排在最后，各组按开始时间降序。条目均带 mode。"""
     items = []
     for e in free_events or []:
         e = dict(e)
@@ -771,11 +772,30 @@ def merge_browse_items(free_events, fixed_events, limit=None, offset=0):
         e.setdefault("mode", "fixed")
         items.append(e)
 
+    now = datetime.now()
+    for event in items:
+        event["ended"] = is_event_ended(event, now)
+
     def sort_key(ev):
         st = ev.get("starttime_obj") or datetime.min
-        return (st, int(ev.get("id") or 0))
+        # ended 排在后面，开始时间降序，id 升序
+        return (not ev["ended"], st, int(ev.get("id") or 0)) 
 
     items.sort(key=sort_key, reverse=True)
+    # 分页前标记分组起点，避免追加卡片时重复显示标题。
+    last_day = last_public_day = None
+    in_ended = False
+    for event in items:
+        event["ended_start"] = event["ended"] and not in_ended
+        in_ended = event["ended"]
+        day = event["starttime_obj"].date()
+        if day != last_day:
+            event["day_heading"] = day
+            last_day = day
+        if not event.get("members_only") and day != last_public_day:
+            event["public_day_heading"] = day
+            last_public_day = day
+
     total = len(items)
     if limit is None:
         page = items[offset:]

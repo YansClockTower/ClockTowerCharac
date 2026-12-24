@@ -17,7 +17,7 @@
     {% set gathering_full = event.maxplayer and event.attendee_count >= event.maxplayer %}
     {% set status_class = "" %}
     {% set status_text = "" %}
-    {% if archived %}
+    {% if event.ended %}
         {% set status_class = "status-archived" %}
         {% set status_text = "(活动已结束)" %}
     {% elif event.maxplayer and event.attendee_count >= event.maxplayer %}
@@ -40,17 +40,6 @@
     {% set can_end_event = (event.starttime_obj < now()) and ((not event.minplayer) or event.attendee_count >= event.minplayer) %}
     {% set members_only = event.members_only %}
     {% set can_participate = current_user_is_member or not members_only %}
-    {% if can_participate %}
-        {% set fold_time = event.time_range_label or (event.starttime or "")|replace("T", " ") %}
-        {% set fold_place = event.location or "" %}
-        {% if fold_time and fold_place %}
-            {% set fold_sub = fold_time ~ " · " ~ fold_place %}
-        {% else %}
-            {% set fold_sub = fold_time or fold_place %}
-        {% endif %}
-    {% else %}
-        {% set fold_sub = "正式会员活动，验证会员后可参与" %}
-    {% endif %}
     {% set fold_title = event.name %}
     {% set fold_badge = event.event_type or "布鸽桌游聚会" %}
     {% set fold_min = event.minplayer if event.minplayer is not none else "—" %}
