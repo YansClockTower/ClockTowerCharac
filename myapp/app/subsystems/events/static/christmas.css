@@ -1,0 +1,137 @@
+body {
+    background: #fff9ef url("img/christmas/snowfall.svg") repeat 0 0 / 240px;
+}
+.event-list {
+    border: 0;
+    padding-top: 0;
+}
+.browse-header-row {
+    flex-direction: column;
+    margin: 8px -10px 14px;
+    padding: 44px 30px 22px;
+    border-radius: 14px;
+    background: url("img/christmas/tree.svg") right bottom / auto 83% no-repeat,
+                url("img/christmas/lights.svg") 0 -3px / 164px auto repeat-x,
+                linear-gradient(120deg, #0b443b, #196251);
+}
+.browse-header-row h2 {
+    position: relative;
+    font-size: 1.75rem;
+    font-weight: 750;
+    color: #fff9ea;
+}
+.browse-header-row h2::before {
+    content: "";
+    position: absolute;
+    top: -15px;
+    left: -15px;
+    width: 38px;
+    height: 28px;
+    background: url("img/christmas/hat.svg") center / contain no-repeat;
+    transform: rotate(-22deg);
+}
+.browse-count {
+    font-size: .88rem;
+    color: #fce5ad;
+}
+.browse-header-actions .corner-button {
+    background: #ba2c38;
+    border: 1px solid #ff9582;
+    border-radius: 8px;
+    padding: 7px 18px;
+    font: 600 .94rem/1.5 var(--font-sans);
+}
+.browse-header-actions button.corner-button {
+    background: #155747;
+    border-color: #f8d490;
+    color: #fff2cb;
+}
+.browse-header-actions .corner-button:hover {
+    filter: brightness(1.15);
+    text-decoration: none;
+}
+.browse-tabs {
+    gap: 6px;
+    border-color: #dfc89e;
+}
+.browse-tab {
+    color: #20594a;
+    background: #f4ebd9;
+    padding: 9px clamp(6px, 2vw, 20px);
+}
+.browse-tab:hover {
+    color: #133e33;
+    background: #e6e9d5;
+}
+.browse-tab.is-active,
+.browse-divider span {
+    color: #fff9ef;
+    background: #206044;
+    border-color: #206044;
+}
+.browse-divider {
+    color: #164d3a;
+}
+.browse-divider:not(.browse-archive)::before {
+    content: "";
+    width: 32px;
+    height: 22px;
+    background: url("img/christmas/holly.svg") center / contain no-repeat;
+}
+.browse-divider::after,
+.browse-archive::before {
+    border-color: #d5b174;
+}
+.event-item:not(.status-archived) {
+    position: relative;
+}
+.event-item:nth-of-type(3n + 2) { --snow-row: 50%; }
+.event-item:nth-of-type(3n) { --snow-row: 100%; }
+.event-item:nth-of-type(even) { --snow-width: 32%; }
+.event-item:nth-of-type(4n + 1) { --snow-width: 56%; }
+.event-item:nth-of-type(5n) { --snow-width: 64%; }
+.event-item:not(.status-archived)::after {
+    content: "";
+    position: absolute;
+    top: -12px;
+    right: -6px;
+    width: var(--snow-width, 43%);
+    height: 22px;
+    background: url("img/christmas/snow.svg") 0 var(--snow-row, 0%) / 100% 300% no-repeat;
+    pointer-events: none;
+}
+/* 布鸽和 YOYO 卡片只有左侧色条，没有 5px 上边框。 */
+.event-item:is([data-type^="布鸽"], [data-type^="YOYO"])::after {
+    top: -7px;
+    right: -1px;
+}
+.christmas-empty {
+    margin: 24px auto 12px;
+    width: 180px;
+}
+.christmas-empty + p {
+    text-align: center;
+}
+@media (max-width: 540px) {
+    .browse-header-row {
+        padding: 36px 0 16px 18px;
+        gap: 8px;
+        background-size: min(48%, 170px) auto, 146px auto, cover;
+    }
+    .browse-header-row h2 {
+        font-size: 1.3rem;
+    }
+    .browse-header-row h2::before {
+        width: 30px;
+        left: -10px;
+    }
+    .browse-count {
+        font-size: .75rem;
+    }
+    .browse-header-actions .corner-button {
+        padding: 6px 9px;
+    }
+    .browse-tab {
+        font-size: .85rem;
+    }
+}
