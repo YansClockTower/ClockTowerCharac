@@ -84,9 +84,11 @@ from app.subsystems.events.chat import (
     get_message,
     get_open_room,
     has_unread,
+    ignore_rally,
     image_file_path,
     is_participant,
     list_messages,
+    list_pending_rallies,
     list_rooms_for,
     mark_read,
     post_game,
@@ -1181,9 +1183,15 @@ def _label_game_people(games):
 @login_required_template
 def chat_list_route(user_info):
     rooms = list_rooms_for(user_info["name"], is_admin=_is_admin(user_info))
+    rallies = list_pending_rallies(user_info["name"])
+    labels = nicknames_for(item.get("caller") for item in rallies)
+    for item in rallies:
+        caller = (item.get("caller") or "").strip()
+        item["caller_label"] = labels.get(caller, caller) if caller else "有人"
     return render_template(
         "chat_list.html",
         rooms=rooms,
+        rallies=rallies,
         current_user=user_info["name"],
     )
 
@@ -1220,6 +1228,28 @@ def chat_rally_route(user_info):
 @login_required_template
 def chat_unread_route(user_info):
     return jsonify({"unread": has_unread(user_info["name"])})
+
+
+@events_bp.route("/messages/tmp/<int:event_id>/join", methods=["POST"])
+@login_required_template
+def chat_rally_join_route(user_info, event_id):
+    room = get_open_room(KIND_TMP, event_id)
+    if room is None:
+        flash("号召聊天室不存在。", "info")
+        return redirect(url_for("events.chat_list_route"))
+    player = user_info["name"]
+    if not is_participant(room["id"], player):
+        ensure_viewer(room["id"], player)
+    return redirect(url_for("events.chat_room_route", kind=KIND_TMP, event_id=event_id))
+
+
+@events_bp.route("/messages/tmp/<int:event_id>/ignore", methods=["POST"])
+@login_required_template
+def chat_rally_ignore_route(user_info, event_id):
+    ok, err = ignore_rally(event_id, user_info["name"])
+    if not ok:
+        flash(err or "无法忽略这条号召。", "info")
+    return redirect(url_for("events.chat_list_route"))
 
 
 @events_bp.route("/messages/image/<int:message_id>")

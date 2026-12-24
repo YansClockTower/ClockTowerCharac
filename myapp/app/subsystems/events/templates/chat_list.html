@@ -11,9 +11,26 @@
   <div class="chat-top">
     <h1 class="chat-title">消息</h1>
   </div>
-  {% if not rooms %}
+  <div class="chat-list-pane">
+  {% if rallies %}
+  <div class="chat-rally-inbox" aria-label="号召请求">
+    {% for rally in rallies %}
+    <div class="chat-rally-row">
+      <span class="chat-rally-main">
+        <span class="chat-rally-title">{{ rally.title }}</span>
+        <span class="chat-rally-preview">{{ rally.caller_label }}：{{ rally.preview }}</span>
+      </span>
+      <span class="chat-rally-actions">
+        <form method="post" action="{{ url_for('events.chat_rally_join_route', event_id=rally.event_id) }}"><button type="submit" class="chat-rally-join">加入</button></form>
+        <form method="post" action="{{ url_for('events.chat_rally_ignore_route', event_id=rally.event_id) }}"><button type="submit" class="chat-rally-ignore">忽略</button></form>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if not rooms and not rallies %}
   <p class="chat-empty">你还没有参与中的聊天室。报名活动后会显示在这里。</p>
-  {% else %}
+  {% elif rooms %}
   <div class="chat-list">
     {% for room in rooms %}
     <a class="chat-list-row" href="{{ url_for('events.chat_room_route', kind=room.event_kind, event_id=room.event_id) }}">
@@ -29,5 +46,6 @@
     {% endfor %}
   </div>
   {% endif %}
+  </div>
 </div>
 {% endblock %}

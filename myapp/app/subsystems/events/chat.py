@@ -3,6 +3,7 @@
 自由聚会与固定聚会各一间，用 event_kind 区分撞号的 id。
 号召房间的 event_kind 为 tmp，event_id 单独递增，链接是 /messages/tmp/<id>。
 号召房间自创建起 24 小时后删除。
+未加入且未忽略的号召会高亮出现在消息列表顶部。
 """
 
 import os
@@ -77,6 +78,16 @@ def ensure_chat_schema(db):
             room_id INTEGER NOT NULL,
             player TEXT NOT NULL,
             last_read_message_id INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (room_id, player),
+            FOREIGN KEY(room_id) REFERENCES event_chat_rooms(id) ON DELETE CASCADE
+        )
+        """
+    )
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS event_chat_rally_ignores (
+            room_id INTEGER NOT NULL,
+            player TEXT NOT NULL,
             PRIMARY KEY (room_id, player),
             FOREIGN KEY(room_id) REFERENCES event_chat_rooms(id) ON DELETE CASCADE
         )
@@ -235,9 +246,110 @@ def list_rooms_for(player, *, is_admin=False):
     return rooms
 
 
+def list_pending_rallies(player):
+    """尚未加入、也未忽略的号召。每人一行，新的在前。"""
+    player = (player or "").strip()
+    if not player:
+        return []
+    db = _db()
+    rows = db.execute(
+        """
+        SELECT
+            r.id AS room_id,
+            r.event_id AS event_id,
+            COALESCE(NULLIF(TRIM(r.title), ''), '号召') AS title,
+            r.expires_at AS expires_at,
+            (
+                SELECT m.sender FROM event_chat_messages m
+                WHERE m.room_id = r.id AND m.sender != ?
+                ORDER BY m.id ASC LIMIT 1
+            ) AS caller,
+            (
+                SELECT m.body FROM event_chat_messages m
+                WHERE m.room_id = r.id AND m.sender != ?
+                ORDER BY m.id ASC LIMIT 1
+            ) AS body,
+            (
+                SELECT MIN(m.created_at) FROM event_chat_messages m
+                WHERE m.room_id = r.id
+            ) AS created_at
+        FROM event_chat_rooms r
+        WHERE r.event_kind = ?
+          AND NOT EXISTS (
+            SELECT 1 FROM event_chat_reads rd
+            WHERE rd.room_id = r.id AND rd.player = ?
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM event_chat_rally_ignores ig
+            WHERE ig.room_id = r.id AND ig.player = ?
+          )
+        ORDER BY r.id DESC
+        """,
+        (SYSTEM_SENDER, SYSTEM_SENDER, KIND_TMP, player, player),
+    ).fetchall()
+    rallies = []
+    for row in rows:
+        item = dict(row)
+        item["event_kind"] = KIND_TMP
+        item["preview"] = _snippet(item.get("body"))
+        item["time_label"] = format_chat_time(item.get("created_at") or "")
+        rallies.append(item)
+    return rallies
+
+
+def has_pending_rally(player):
+    """是否还有需要高亮的号召请求。"""
+    player = (player or "").strip()
+    if not player:
+        return False
+    db = _db()
+    row = db.execute(
+        """
+        SELECT 1
+        FROM event_chat_rooms r
+        WHERE r.event_kind = ?
+          AND NOT EXISTS (
+            SELECT 1 FROM event_chat_reads rd
+            WHERE rd.room_id = r.id AND rd.player = ?
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM event_chat_rally_ignores ig
+            WHERE ig.room_id = r.id AND ig.player = ?
+          )
+        LIMIT 1
+        """,
+        (KIND_TMP, player, player),
+    ).fetchone()
+    return row is not None
+
+
+def ignore_rally(event_id, player):
+    """忽略号召后不再高亮，也不再因此把消息栏标成未读。"""
+    player = (player or "").strip()
+    if not player:
+        return False, "请先登录。"
+    room = get_open_room(KIND_TMP, event_id)
+    if room is None:
+        return False, "号召聊天室不存在。"
+    if is_participant(room["id"], player):
+        return True, None
+    db = _db()
+    db.execute(
+        """
+        INSERT OR IGNORE INTO event_chat_rally_ignores (room_id, player)
+        VALUES (?, ?)
+        """,
+        (int(room["id"]), player),
+    )
+    db.commit()
+    return True, None
+
+
 def has_unread(player, *, is_admin=False):
-    """未读只统计本人已在聊天室名单里的房间（管理员也一样）。"""
+    """未读：本人聊天室有新消息，或还有高亮中的号召请求。"""
     del is_admin
+    if has_pending_rally(player):
+        return True
     db = _db()
     row = db.execute(
         """
