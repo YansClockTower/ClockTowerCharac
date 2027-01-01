@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from flask import Blueprint, flash, jsonify, redirect, render_template, request, send_file, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, send_file, url_for
 
 from app.identity import login_required_template, token_required
 from app.identity.permissions import (
@@ -95,6 +95,7 @@ from app.subsystems.events.chat import (
     post_image,
     post_message,
 )
+from app.subsystems.events.themes import browse_theme
 from app.user.membership import user_is_member
 
 events_bp = Blueprint(
@@ -294,8 +295,11 @@ def browse_events(user_info):
     events_loaded = len(events)
     has_more_browse = events_loaded < events_total
     browse_next_offset = events_loaded
+    preview = request.args.get("theme") if current_app.debug else None
     return render_template(
         "browse.html",
+        theme=browse_theme(datetime.now().date(), preview),
+        preview=preview,
         events=events,
         events_total=events_total,
         events_loaded=events_loaded,

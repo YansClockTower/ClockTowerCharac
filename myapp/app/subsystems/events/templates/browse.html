@@ -2,20 +2,27 @@
 
 {% block title %}桌游协会 - 活动板{% endblock %}
 
-{% set preview = request.args.get('theme') if config.DEBUG else none %}
-{% set today = now().date() %}
-{% set christmas = preview == 'christmas' or (preview != 'default' and today.month == 12 and 20 <= today.day <= 26) %}
-
 {% block extra_css %}
     <link rel="stylesheet" href="{{ url_for('events.static', filename='browse.css') }}">
-    {% if christmas %}
-    <link rel="stylesheet" href="{{ url_for('events.static', filename='christmas.css') }}">
+    {% if theme %}
+        <link rel="stylesheet" href="{{ url_for('events.static', filename='holiday.css') }}">
+        {% set art = url_for('events.static', filename='img/holidays/' ~ theme ~ '.svg') %}
+        <style>
+            body {
+                --scene: url("{{ art }}#scene");
+                --trim: url("{{ art }}#trim");
+                --hat: url("{{ art }}#hat");
+                --mark: url("{{ art }}#mark");
+                --paper: url("{{ art }}#paper");
+                --edge: url("{{ art }}#edge");
+            }
+        </style>
     {% endif %}
 {% endblock %}
 
 {% block content %}
 
-    <div class="event-list">
+    <div class="event-list"{% if theme %} data-theme="{{ theme }}"{% endif %}>
         <div class="browse-header-row">
             <h2>活动列表 <span class="browse-count">（共 {{ events_total }} 个）</span></h2>
             <div class="browse-header-actions">
@@ -37,7 +44,7 @@
 
         {# 活动列表容器：events_total、browse_tab、has_more_browse；行模板见 browse_cards_mixed.html #}
         {% if events_total == 0 %}
-            {% if christmas %}<img class="christmas-empty" src="{{ url_for('events.static', filename='img/christmas/tree.svg') }}" alt="">{% endif %}
+            {% if theme %}<div class="holiday-empty" aria-hidden="true"></div>{% endif %}
             {% if browse_tab == 'light' %}
                 <p>当前没有「轻桌游聚会」类型活动。<a href="{{ url_for('events.browse_events', theme=preview) }}">查看全部</a> 或 <a href="{{ url_for('events.choose_event_mode') }}">添加活动</a>。</p>
             {% elif browse_tab == 'pigeon' %}

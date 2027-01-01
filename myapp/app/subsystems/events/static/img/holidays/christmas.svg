@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 196">
+  <title>圣诞节 · 圣诞树下</title>
+  <view id="scene" viewBox="0 0 320 196"/>
+  <view id="mark" viewBox="400 0 64 44"/>
+  <view id="hat" viewBox="500 0 56 40"/>
+  <view id="paper" viewBox="460 100 240 220"/>
+  <view id="trim" viewBox="400 400 192 36"/>
+  <view id="edge" viewBox="400 500 200 66" preserveAspectRatio="none"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+      <linearGradient id="pine" x2=".2" y2="1">
+        <stop stop-color="#72cf98"/><stop offset="1" stop-color="#138272"/>
+      </linearGradient>
+      <linearGradient id="gold" x2=".4" y2="1">
+        <stop stop-color="#fff8a8"/><stop offset="1" stop-color="#ffb940"/>
+      </linearGradient>
+      <g id="ball">
+        <circle r="7" fill="#193d36" cy="1"/>
+        <circle r="6" fill="currentColor"/>
+        <circle cx="-2" cy="-2" r="2" fill="#fff7dd"/>
+      </g>
+      <path id="spark" d="M0-10Q1-1 8 0 1 1 0 10-1 1-8 0-1-1 0-10" fill="#ffde84"/>
+      <path id="fir" d="M0 0-19 42-10 39-28 77-15 72-38 116H38L15 72 28 77 10 39 19 42Z"/>
+    </defs>
+    <g fill="#46887b">
+      <use href="#fir" transform="translate(67 72) scale(.78)"/>
+      <use href="#fir" transform="translate(280 28) scale(1.1)"/>
+    </g>
+    <g fill="#19594f">
+      <use href="#fir" transform="translate(32 109) scale(.55)"/>
+      <use href="#fir" transform="translate(94 50)"/>
+      <use href="#fir" transform="translate(311 80) scale(.78)"/>
+    </g>
+    <g fill="#fff8df">
+      <circle cx="54" cy="57" r="2"/><circle cx="28" cy="101" r="3"/>
+      <circle cx="262" cy="59" r="3"/><circle cx="301" cy="26" r="2"/>
+      <circle cx="71" cy="95" r="3"/><circle cx="239" cy="17" r="2"/>
+    </g>
+    <use href="#spark" x="126" y="37"/><use href="#spark" x="44" y="85"/>
+    <use href="#spark" x="242" y="58"/><use href="#spark" x="299" y="91"/>
+    <path fill="#b4deda" d="M5 196Q36 119 159 153Q260 110 320 139V196Z"/>
+    <path fill="#f3fbf7" d="M0 196Q37 141 161 161T320 151V196Z"/>
+    <ellipse cx="175" cy="175" rx="120" ry="10" fill="#cde2dd"/>
+    <!-- Tree, garlands and star -->
+    <g stroke="#103e38" stroke-width="4">
+      <path d="M169 144h26v27h-26z" fill="#b66540"/>
+      <g fill="url(#pine)">
+        <path d="M182 59Q155 107 110 144Q114 158 149 153Q169 170 199 154Q223 161 252 145Q204 105 182 59Z"/>
+        <path d="M182 39Q162 75 125 110Q135 126 163 117Q179 132 203 117Q220 124 237 110Q205 79 182 39Z"/>
+        <path d="M182 20Q158 61 139 76Q150 87 169 82Q182 92 197 81Q211 87 224 76Q203 57 182 20Z"/>
+      </g>
+      <path d="M152 65Q182 60 195 45M217 93Q183 94 153 80M137 120Q172 134 220 111" fill="none" stroke="#ffe596" stroke-width="3"/>
+      <path d="M182 3 189 17 205 19 193 30 196 45 182 38 168 45 171 30 159 19 175 17Z" fill="url(#gold)" stroke-width="3"/>
+      <path d="M182 10 182 26 168 22 177 21Z" fill="#fffbe6" stroke="none"/>
+    </g>
+    <g color="#f34b48">
+      <use href="#ball" x="171" y="69"/><use href="#ball" x="207" y="102"/><use href="#ball" x="171" y="142"/>
+    </g>
+    <g color="#ffca38">
+      <use href="#ball" x="201" y="71"/><use href="#ball" x="160" y="102"/><use href="#ball" x="212" y="138"/>
+    </g>
+    <g color="#9ee5f7">
+      <use href="#ball" x="184" y="109"/><use href="#ball" x="142" y="136"/>
+    </g>
+    <!-- Wrapped gift -->
+    <g transform="translate(250 145) rotate(7)" stroke="#732c2a" stroke-width="3">
+      <path d="M0-17C-35-56-42-17 0-17C35-56 42-17 0-17Z" fill="none" stroke="#ffd060" stroke-width="7"/>
+      <rect x="-28" y="-16" width="56" height="44" rx="4" fill="#d93943"/>
+      <rect x="-32" y="-20" width="64" height="14" rx="3" fill="#fa5950"/>
+      <path fill="#ffce55" d="M-6-20H6V28H-6Z" stroke="none"/>
+    </g>
+    <!-- A wooden meeple in a striped scarf -->
+    <g transform="translate(100 118) rotate(-8)" stroke="#623522" stroke-width="4">
+      <path fill="url(#gold)" d="M-15-8C-24-44 24-44 15-8Q58 10 21 17L35 46Q36 53 12 51L0 34-12 51Q-36 53-35 46L-21 17Q-58 10-15-8Z"/>
+      <path d="M-9-20v3m18-3v3M-3-13q3 3 6 0" fill="none" stroke-width="3"/>
+      <path d="M11 1Q17 22 31 17L34 6 20-5Z" fill="#d42d3e"/>
+      <rect x="-20" y="-8" width="40" height="12" rx="5" fill="#fb5140" stroke-width="3"/>
+      <path d="M-9-6l-2 8M3-6 1 2" stroke="#fff4d7"/>
+    </g>
+    <g transform="translate(137 162) rotate(13)">
+      <rect x="-19" y="-19" width="38" height="38" rx="8" fill="#fffcdf" stroke="#24524c" stroke-width="4"/>
+      <g fill="#b9323a">
+        <circle cx="-9" cy="-9" r="3.5"/><circle cx="9" cy="-9" r="3.5"/>
+        <circle r="3.5"/><circle cx="-9" cy="9" r="3.5"/><circle cx="9" cy="9" r="3.5"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(400 0)">
+    <path d="M32 29Q18 30 14 22Q12 16 3 16Q12 13 10 5Q19 10 24 5Q23 12 32 14Z" fill="#197350"/>
+    <path d="M32 29Q34 19 30 13Q42 16 44 5Q48 11 60 8Q54 17 62 20Q49 20 48 29Q42 24 32 29" fill="#328456"/>
+    <path d="M18 14 31 29 50 16" fill="none" stroke="#a7cd81" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#d63540" stroke="#9b2333" stroke-width="1.5">
+      <circle cx="27" cy="30" r="6"/><circle cx="36" cy="34" r="6"/><circle cx="37" cy="23" r="6"/>
+    </g>
+    <g fill="#ffe3b0"><circle cx="25" cy="28" r="1.7"/><circle cx="35" cy="21" r="1.7"/></g>
+  </g>
+  <g transform="translate(500 0)" stroke="#73212c" stroke-width="2" stroke-linejoin="round">
+    <path fill="#ec3c3d" d="M8 24Q10 4 22 3Q41-1 49 23Q35 12 34 16L37 26Z"/>
+    <path fill="#af2633" stroke="none" d="M12 22Q24 21 33 9L36 24Z"/>
+    <path d="M2 26Q5 20 19 21L36 20Q43 22 41 31Q41 35 36 35L8 36Q1 36 2 26Z" fill="#fffcf2"/>
+    <circle cx="48" cy="24" r="7" fill="#fffaf2"/>
+  </g>
+  <g transform="translate(460 100)">
+    <defs>
+      <g id="flake" stroke="#accac8" stroke-linecap="round" stroke-width="2" fill="none">
+        <path id="axis" d="M0-15V15M-4-11l4 4 4-4M-4 11l4-4 4 4"/>
+        <use href="#axis" transform="rotate(60)"/><use href="#axis" transform="rotate(-60)"/>
+      </g>
+      <path id="star" fill="#deb061" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z"/>
+    </defs>
+    <g opacity=".55">
+      <use href="#flake" x="42" y="41"/><use href="#flake" transform="translate(166 148) scale(.75)"/>
+      <use href="#star" x="99" y="103"/><use href="#star" x="217" y="56"/>
+      <use href="#star" x="61" y="180"/>
+      <g fill="#98bdbd"><circle cx="181" cy="77" r="2"/><circle cx="27" cy="120" r="2"/><circle cx="115" cy="200" r="1.5"/><circle cx="140" cy="26" r="2"/></g>
+    </g>
+  </g>
+  <g transform="translate(400 400)">
+    <path d="M0 1Q96 35 192 1" fill="none" stroke="#0a3029" stroke-width="2"/>
+    <defs><g id="bulb">
+      <rect x="-3" y="0" width="6" height="6" rx="1" fill="#122d27"/>
+      <ellipse cy="9" rx="4" ry="6" fill="currentColor"/>
+      <ellipse cx="-1" cy="8" rx="1" ry="2" fill="#fff8cb"/>
+    </g></defs>
+    <use href="#bulb" transform="translate(16 6) rotate(15)" color="#ff655b"/>
+    <use href="#bulb" transform="translate(48 14) rotate(10)" color="#ffcf44"/>
+    <use href="#bulb" transform="translate(80 17)" color="#84e3cd"/>
+    <use href="#bulb" transform="translate(112 17)" color="#ff6352"/>
+    <use href="#bulb" transform="translate(144 14) rotate(-10)" color="#ffe486"/>
+    <use href="#bulb" transform="translate(176 6) rotate(-15)" color="#83d9bc"/>
+  </g>
+  <g transform="translate(400 500)">
+    <defs>
+      <linearGradient id="snow" x2="0" y2="1">
+        <stop offset=".38" stop-color="#fff"/>
+        <stop offset=".68" stop-color="#e7f6ff"/>
+        <stop offset="1" stop-color="#b8dcec"/>
+      </linearGradient>
+    </defs>
+    <g fill="url(#snow)" stroke="#a6c7d6" stroke-width=".7" stroke-linejoin="round">
+      <path d="M1 8C30 8 30 4 52 5S76 7 96 5Q132 0 149 3T181 4Q200 3 199 15C198 22 192 21 191 15Q190 10 183 11L163 11C151 11 156 16 150 16S148 11 137 11L95 10C73 10 63 13 45 10Q30 9 1 8Z"/>
+      <path transform="translate(0 22)" d="M1 8Q19 8 29 6C51 1 69 6 82 6S96 4 112 5Q136 8 157 6C178 4 196 5 199 11Q200 17 195 16C188 15 196 9 171 11Q140 13 116 10L85 10C77 10 82 14 75 14S74 10 64 10L36 10Q12 8 1 8Z"/>
+      <path transform="translate(0 44)" d="M1 8L18 7Q37 7 51 5T82 4Q97 4 113 2C131 0 150 6 166 5Q197 1 199 12Q199 17 195 15Q190 10 183 11C174 11 178 20 172 20S171 11 162 11L145 10Q119 10 102 12T59 10Q38 9 1 8Z"/>
+    </g>
+  </g>
+</svg>

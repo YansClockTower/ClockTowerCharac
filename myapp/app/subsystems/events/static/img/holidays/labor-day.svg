@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 196" stroke-linecap="round" stroke-linejoin="round">
+  <title>五一 · 劳动光荣</title>
+  <view id="scene" viewBox="0 0 320 196"/>
+  <view id="mark" viewBox="400 0 64 48"/>
+  <view id="hat" viewBox="500 0 56 40"/>
+  <view id="paper" viewBox="460 100 240 220"/>
+  <view id="trim" viewBox="400 400 192 36"/>
+  <view id="edge" viewBox="400 500 180 120"/>
+  <defs>
+    <linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#fff6a8"/><stop offset="1" stop-color="#ffb436"/></linearGradient>
+    <path id="star" d="M0-17 5-6 18-5 9 4 11 16 0 10-11 16-9 4-18-5-5-6Z"/>
+    <path id="gear" d="M-10-61H10L13-49 25-44 36-51 51-36 44-25 49-13 61-10V10L49 13 44 25 51 36 36 51 25 44 13 49 10 61H-10L-13 49-25 44-36 51-51 36-44 25-49 13-61 10V-10L-49-13-44-25-51-36-36-51-25-44-13-49Z"/>
+  </defs>
+  <g transform="translate(500 0)" stroke="#6d3619" stroke-width="2.5">
+    <path d="M8 27Q8 7 28 6Q47 7 48 27Z" fill="url(#gold)"/>
+    <path d="M20 24 23 4Q28 1 33 4L36 24" fill="#ffd038"/>
+    <path d="M13 22Q14 14 17 14" fill="none" stroke="#fff9bf" stroke-width="3"/>
+    <rect x="3" y="25" width="50" height="10" rx="4" fill="#ffa525"/>
+    <path d="M6 28H48" stroke="#ffdf66"/>
+    <use href="#star" transform="translate(28 16) scale(.41)" fill="#d93e22" stroke="none"/>
+  </g>
+  <g transform="translate(400 0)" stroke="#243b50" stroke-width="3">
+    <path d="M14 19 21 12 52 39Q55 43 48 46L43 45Z" fill="#df7831"/>
+    <path d="M5 20 22 3 32 6 25 13 26 17 17 26Z" fill="#84adbf"/>
+    <path d="M37 15Q37 3 50 3L44 11 49 17 58 11Q59 24 44 23L19 45Q12 47 10 39Z" fill="#dfedf0"/>
+    <path d="M15 39 30 26" stroke="#7293a6" stroke-width="4"/>
+  </g>
+  <g transform="translate(460 100)">
+    <rect width="240" height="220" fill="#f5f8f8"/>
+    <g fill="none" stroke="#497ea0" stroke-width="1.6" opacity=".19">
+      <use href="#gear" transform="translate(55 49) scale(.33)" stroke-width="6"/>
+      <circle cx="55" cy="49" r="8"/>
+      <path d="M24 49H99M55 17V85M126 162H220M172 119V193" stroke-dasharray="10 5 2 5"/>
+      <path d="M145 155 164 136 191 163 172 182ZM151 128H198M154 124l-7 8m50-8-7 8"/>
+      <circle cx="168" cy="159" r="9"/>
+    </g>
+    <g transform="translate(192 42)" fill="none" stroke="#ca933e" stroke-width="2.5" opacity=".29">
+      <path d="M-12 0-6-10H6L12 0 6 10H-6Z"/><circle r="5"/>
+      <path d="M-141 111h14m-7-7v14M-77 49h8m-4-4v8"/>
+    </g>
+  </g>
+  <g transform="translate(400 400)">
+    <path d="M0 3Q96 27 192 3" stroke="#ffd889" stroke-width="2" fill="none"/>
+    <path d="M6 5 32 10 14 29ZM61 14 86 15 72 35ZM106 15 131 14 120 35ZM160 10 186 5 178 29Z" fill="#ef4f3b" stroke="#ffac62" stroke-width="1.5"/>
+    <path d="M9 10l17 3m42 5h12m32 0h12m42-5 17-3" stroke="#ffdc89" stroke-width="2"/>
+    <g fill="url(#gold)">
+      <use href="#star" transform="translate(46 19) scale(.55)"/>
+      <use href="#star" transform="translate(146 19) scale(.55)"/>
+    </g>
+    <circle cx="96" cy="16" r="4" fill="#fff3bc"/>
+  </g>
+  <g transform="translate(400 500)">
+    <path d="M17 15Q83 39 165 12" stroke="#b97a29" stroke-width="3" fill="none"/>
+    <path d="M44 22Q57 28 87 21Q61 35 44 22M69 25Q40 22 37 6Q59 9 69 25" fill="#65804b"/>
+    <g fill="url(#gold)" stroke="#c57b22" stroke-width="1.8">
+      <path id="wheat" d="M104 24Q83 25 79 10Q95 9 104 24Q93 39 76 33Q83 23 104 24Z"/>
+      <use href="#wheat" transform="translate(20 -2) rotate(-5 104 24)"/>
+      <use href="#wheat" transform="translate(40 -7) rotate(-11 104 24)"/>
+      <path d="M144 17Q150 3 173 6Q168 19 144 17Z"/>
+    </g>
+  </g>
+  <g transform="translate(400 540)" stroke="#293d52" stroke-width="2.6">
+    <path d="M78 22 99 13 105 23 83 30Z" fill="#62869c"/>
+    <path d="M80 26 48 31M91 16 87 9" stroke="#567f99" stroke-width="4"/>
+    <path d="M128 13V5H149V13" fill="none" stroke-width="5"/>
+    <rect x="110" y="11" width="58" height="24" fill="#ca3626" rx="4"/>
+    <rect x="109" y="11" width="60" height="11" fill="#ff7044" rx="3"/>
+    <path d="M119 17h8v10h-8zM150 17h8v10h-8z" fill="#ffd360"/>
+  </g>
+  <g transform="translate(400 580)">
+    <path d="M45 17Q113 28 160 11L174 28Q122 15 45 17" fill="#dab056"/>
+    <path d="M100 11Q143 16 171 4L164 16 177 22Q130 31 100 20Z" fill="#e2402b" stroke="#993627" stroke-width="1.8"/>
+    <circle cx="132" cy="20" r="17" fill="url(#gold)" stroke="#ab6720" stroke-width="2.4"/>
+    <use href="#star" transform="translate(132 20) scale(.68)" fill="#c83a25"/>
+    <path d="M76 8v17m-7-9h14" stroke="#efae36" stroke-width="3.5"/>
+  </g>
+  <circle cx="183" cy="90" r="82" fill="#ffcf66"/>
+  <path d="M178 103 88 36 104 31ZM180 98 143 6 157 3ZM172 103 239 4 251 16ZM172 101 51 71 45 81Z" fill="#ffe493"/>
+  <path d="M9 180 9 132 50 109V127L97 100 97 159 320 130V196H0Z" fill="#1a4059"/>
+  <path d="M20 143v10m13-10v10m13-10v10" stroke="#eaaf53" stroke-width="6"/>
+  <g stroke="#193d55" stroke-width="4">
+    <path d="M237 121 246 39H265L270 113M277 94 282 15H301L309 116" fill="#e45430"/>
+    <path d="M247 54H264M245 73H265M283 31H300M282 51H302" stroke="#ffdc9f" stroke-width="9"/>
+    <path d="M242 39h26m11-24h25" stroke-width="7"/>
+    <path d="M209 113 263 80V103L321 72V167H218Z" fill="#bc4931"/>
+    <path d="M245 109h9v18h-9zM274 112h9v15h-9zM295 101h10v26h-10z" fill="#ffde8f" stroke-width="2"/>
+  </g>
+  <g transform="translate(181 88) rotate(12)" stroke="#183652" stroke-width="4">
+    <use href="#gear" y="6" fill="#4e829c"/>
+    <use href="#gear" fill="#aed9df"/>
+    <circle r="40" fill="#327092"/>
+    <circle r="33" fill="#fff0af" stroke="#548ea4" stroke-width="3"/>
+    <use href="#star" transform="rotate(-12) scale(1.46)" fill="#e0442e" stroke="#bc3522" stroke-width="2"/>
+  </g>
+  <path d="M0 196Q62 145 198 155T320 136V196" fill="#669db1"/>
+  <path d="M16 196Q108 154 320 182V196" fill="#3c758f"/>
+  <ellipse cx="130" cy="174" rx="96" ry="10" fill="#194969"/>
+  <g transform="translate(94 115) rotate(-8) scale(1.19)" stroke="#613322" stroke-width="3.6">
+    <path fill="url(#gold)" d="M-15-8C-24-44 24-44 15-8Q58 10 21 17L35 46Q36 53 12 51L0 34-12 51Q-36 53-35 46L-21 17Q-58 10-15-8Z"/>
+    <path d="M-9-20v3m18-3v3M-3-13q3 3 6 0" fill="none" stroke-width="3"/>
+    <path d="M-18-6-10 4H10L17-5 24-1 18 16 34 45Q34 53 12 51L0 34-12 51Q-35 53-34 45L-18 16-24-1Z" fill="#3279a3" stroke="#1d405c"/>
+    <path d="M-8 11H8V20L0 24-8 20Z" fill="#275b7e" stroke="#94cee0" stroke-width="2"/>
+    <path d="M-13 6h1m24 0h1" stroke="#ffc857" stroke-width="5"/>
+    <path d="M-23-28Q-22-52 0-52T23-28Z" fill="#ffb612"/>
+    <path d="M-5-34-4-54H5L8-33" fill="#ffe070" stroke-width="2.5"/>
+    <path d="M-17-34Q-16-41-12-42" stroke="#fff69e" fill="none"/>
+    <path d="M-28-31Q-7-26 25-33Q34-30 28-26Q10-20-26-24Z" fill="#ffdc51"/>
+    <path d="M-37 21-42-4Q-57-9-51-27L-43-17-35-21-34-31Q-21-21-32-7L-28 19Z" fill="#c3e5eb" stroke="#1c3c57" stroke-width="3"/>
+    <circle cx="-33" cy="8" r="7" fill="#ffce4e" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(237 153) rotate(-7)" stroke="#8e3223" stroke-width="3">
+    <path d="M-52-5-88-10-78 6-86 22-49 18M52 2 83-6 73 12 80 26 46 20" fill="#b62a22"/>
+    <path d="M-61-19Q0-27 61-19V17Q0 9-61 17Z" fill="#dc4226"/>
+    <text text-anchor="middle" fill="#fff4bc" stroke="none" font-size="24" font-family="sans-serif" font-weight="bold" letter-spacing="2" y="7">劳动光荣</text>
+  </g>
+  <g transform="translate(150 165) rotate(10)">
+    <rect x="-18" y="-18" width="36" height="36" rx="7" fill="#fffceb" stroke="#293c4a" stroke-width="3.5"/>
+    <path d="M-8-8h.1m16 0h.1M0 0h.1M-8 8h.1m16 0h.1" stroke="#b43124" stroke-width="7"/>
+  </g>
+</svg>
