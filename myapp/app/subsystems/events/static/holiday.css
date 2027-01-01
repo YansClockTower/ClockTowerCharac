@@ -1,0 +1,196 @@
+body {
+    background: #fff9ef var(--paper) repeat 0 0 / 240px;
+}
+[data-theme="new-year"] {
+    --sky: #142956; --horizon: #235687; --action: #b4383c;
+    --ink: #233f71; --tint: #e5ebf5; --line: #b1bfd6;
+}
+[data-theme="spring-festival"] {
+    --sky: #87152a; --horizon: #c93524; --action: #962020;
+    --ink: #9f2431; --tint: #f9e5cb; --line: #dcac6c;
+}
+[data-theme="sjtu-anniversary"] {
+    --sky: #751636; --horizon: #b72236; --action: #234572;
+    --ink: #982638; --tint: #f8e4df; --line: #cf9980;
+    --mark: url("img/holidays/sjtu-emblem.png");
+}
+[data-theme="sjtu-anniversary"] .browse-divider:not(.browse-archive)::before {
+    height: 32px;
+    background-color: white;
+    border-radius: 50%;
+}
+[data-theme="sjtu-anniversary"] .browse-divider,
+[data-theme="sjtu-anniversary"] .event-item:not(.status-archived) {
+    margin-bottom: 20px;
+}
+[data-theme="sjtu-anniversary"] .event-item:not(.status-archived)::after {
+    width: 128px;
+    height: 32px;
+    transform: translateY(-10px);
+}
+[data-theme="labor-day"] {
+    --sky: #163955; --horizon: #296883; --action: #ac3526;
+    --ink: #214966; --tint: #e0edf1; --line: #91acb6;
+}
+[data-theme="dragon-boat"] {
+    --sky: #06494c; --horizon: #148775; --action: #ad3d26;
+    --ink: #086055; --tint: #dbefe3; --line: #81bdb1;
+}
+[data-theme="mid-autumn"] {
+    --sky: #172255; --horizon: #37569d; --action: #99411e;
+    --ink: #243d78; --tint: #e6eafa; --line: #c8af72;
+}
+[data-theme="national-day"] {
+    --sky: #9e1b21; --horizon: #e24e2b; --action: #902028;
+    --ink: #a12621; --tint: #f9e4ce; --line: #d89a60;
+}
+[data-theme="halloween"] {
+    --sky: #251c3d; --horizon: #483664; --action: #b43e0a;
+    --ink: #483356; --tint: #f2dfce; --line: #cf965a;
+}
+[data-theme="christmas"] {
+    --sky: #0b443b; --horizon: #196251; --action: #ba2c38;
+    --ink: #206044; --tint: #f4ebd9; --line: #d5b174;
+    --action-border: #ff9582; --rally: #155747;
+    --tab-line: #dfc89e; --tab-text: #20594a; --date-text: #164d3a;
+    --hover-text: #133e33; --hover-tint: #e6e9d5; --hover-filter: none;
+    --edge-width: 43%;
+}
+[data-theme="christmas"] .event-item:nth-of-type(even) { --edge-width: 32%; }
+[data-theme="christmas"] .event-item:nth-of-type(4n + 1) { --edge-width: 56%; }
+[data-theme="christmas"] .event-item:nth-of-type(5n) { --edge-width: 64%; }
+.event-list {
+    border: 0;
+    padding-top: 0;
+}
+.browse-header-row {
+    flex-direction: column;
+    margin: 8px -10px 14px;
+    padding: 44px 30px 22px;
+    border-radius: 14px;
+    background: var(--scene) right bottom / auto 83% no-repeat,
+                var(--trim) 0 -3px / 164px auto repeat-x,
+                linear-gradient(120deg, var(--sky), var(--horizon));
+}
+.browse-header-row h2 {
+    position: relative;
+    font-size: 1.75rem;
+    font-weight: 750;
+    color: #fff9ea;
+}
+.browse-header-row h2::before {
+    content: "";
+    position: absolute;
+    top: -15px;
+    left: -15px;
+    width: 38px;
+    height: 28px;
+    background: var(--hat) center / contain no-repeat;
+    transform: rotate(-22deg);
+}
+.browse-count {
+    font-size: .88rem;
+    color: #fce5ad;
+}
+.browse-header-actions .corner-button {
+    background: var(--action);
+    border: 1px solid var(--action-border, #ffcf85);
+    border-radius: 8px;
+    padding: 7px 18px;
+    font: 600 .94rem/1.5 var(--font-sans);
+}
+.browse-header-actions button.corner-button {
+    background: var(--rally, var(--sky));
+    border-color: #f8d490;
+    color: #fff2cb;
+}
+.browse-header-actions .corner-button:hover {
+    filter: brightness(1.15);
+    text-decoration: none;
+}
+.browse-tabs {
+    gap: 6px;
+    border-color: var(--tab-line, var(--line));
+}
+.browse-tab {
+    color: var(--tab-text, var(--ink));
+    background: var(--tint);
+    padding: 9px clamp(6px, 2vw, 20px);
+}
+.browse-tab:hover {
+    color: var(--hover-text, var(--ink));
+    background: var(--hover-tint, var(--tint));
+    filter: var(--hover-filter, brightness(.94));
+}
+.browse-tab.is-active,
+.browse-divider span {
+    color: #fff9ef;
+    background: var(--ink);
+    border-color: var(--ink);
+}
+.browse-divider {
+    color: var(--date-text, var(--ink));
+}
+.browse-divider:not(.browse-archive)::before {
+    content: "";
+    width: 32px;
+    height: 22px;
+    background: var(--mark) center / contain no-repeat;
+}
+.browse-divider::after,
+.browse-archive::before {
+    border-color: var(--line);
+}
+.event-item:not(.status-archived) {
+    position: relative;
+}
+/* 每张 #edge 图分三行，按活动顺序轮换。 */
+.event-item:nth-of-type(3n + 2) { --edge-row: 50%; }
+.event-item:nth-of-type(3n) { --edge-row: 100%; }
+.event-item:not(.status-archived)::after {
+    content: "";
+    position: absolute;
+    top: -12px;
+    right: -6px;
+    width: var(--edge-width, 99px);
+    height: 22px;
+    background: var(--edge) 0 var(--edge-row, 0%) / 100% 300% no-repeat;
+    pointer-events: none;
+}
+/* 布鸽和 YOYO 卡片只有左侧色条，没有 5px 上边框。 */
+.event-item:is([data-type^="布鸽"], [data-type^="YOYO"])::after {
+    top: -7px;
+    right: -1px;
+}
+.holiday-empty {
+    margin: 24px auto 12px;
+    width: 180px;
+    aspect-ratio: 320 / 196;
+    background: var(--scene) center / contain no-repeat;
+}
+.holiday-empty + p {
+    text-align: center;
+}
+@media (max-width: 540px) {
+    .browse-header-row {
+        padding: 36px 0 16px 18px;
+        gap: 8px;
+        background-size: min(100% - 176px, 170px) auto, 146px auto, cover;
+    }
+    .browse-header-row h2 {
+        font-size: 1.3rem;
+    }
+    .browse-header-row h2::before {
+        width: 30px;
+        left: -10px;
+    }
+    .browse-count {
+        font-size: .75rem;
+    }
+    .browse-header-actions .corner-button {
+        padding: 6px 9px;
+    }
+    .browse-tab {
+        font-size: .85rem;
+    }
+}
