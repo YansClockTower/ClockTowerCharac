@@ -35,7 +35,7 @@ Copy `myapp/secrets.example.txt` to `myapp/secrets.txt` and fill `secret_key` / 
 
 ## 活动板节日主题
 
-管理员编辑 [myapp/holiday_themes.json](myapp/holiday_themes.json)，保存后刷新活动列表即可生效。使用 Python 标准库读取，无需额外安装依赖。
+首次部署时，将 [myapp/holiday_themes.example.json](myapp/holiday_themes.example.json) 复制为 `myapp/holiday_themes.json`。Git 会忽略这份本地配置。管理员编辑后保存，刷新活动列表即可生效。使用 Python 标准库读取，无需额外安装依赖。
 
 - 复制对应节日的一行，保留节日名，按 `YYYY-MM-DD` 填写完整公历日期。跨年只需一行。
 - 每条排期之间用英文逗号分隔，最后一条末尾不加逗号。清空排期时保留 `[]`。

@@ -5,5 +5,6 @@ __pycache__*
 .env
 myapp/.env
 myapp/secrets.txt
+myapp/holiday_themes.json
 **/wechat_qr_income.csv
 **/wechat_qr_income.json
